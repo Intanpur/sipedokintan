@@ -12,8 +12,8 @@
     --navbar-green: #11a394;
     --navbar-green-dark: #0e8a7d;
     --border-color: #e2e8f0;
-    --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
-    --card-shadow-hover: 0 12px 25px -5px rgba(17, 163, 148, 0.15);
+    --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    --card-shadow-hover: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 
 .content-wrapper > h1, 
@@ -36,277 +36,230 @@ main > h2,
 ========================================================= */
 .info-banner-cyan {
     background: linear-gradient(135deg, var(--navbar-green) 0%, var(--navbar-green-dark) 100%);
-    border-radius: 20px;
-    padding: 28px 32px;
+    border-radius: 12px;
+    padding: 20px 24px;
     color: #ffffff;
-    margin-bottom: 24px;
-    box-shadow: 0 10px 25px -5px rgba(17, 163, 148, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-    overflow: hidden;
-}
-
-.banner-content {
-    position: relative;
-    z-index: 2;
-}
-
-.banner-dashboard-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(4px);
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    margin-bottom: 20px;
+    box-shadow: 0 6px 16px -4px rgba(17, 163, 148, 0.25);
 }
 
 .banner-title {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 800;
-    margin: 0 0 6px 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    margin: 0 0 4px 0;
     letter-spacing: -0.3px;
 }
 
 .banner-subtitle {
-    font-size: 13px;
+    font-size: 12.5px;
     color: rgba(255, 255, 255, 0.92);
     margin: 0;
-    line-height: 1.5;
-}
-
-.banner-badge {
-    position: relative;
-    z-index: 2;
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 10px 18px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
+    line-height: 1.4;
 }
 
 /* =========================================================
-   PANDUAN FITUR PETUGAS
+   PANDUAN FITUR PETUGAS (ACCORDION TOGGLE)
 ========================================================= */
 .feature-icon-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     background-color: var(--navbar-green-dark);
     color: #ffffff;
     flex-shrink: 0;
 }
 
-.row-cols-md-5 > * {
-    flex: 0 0 auto;
-    width: 20%;
+.panduan-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
 }
 
-@media (max-width: 992px) {
-    .row-cols-md-5 > * { width: 50%; }
+.panduan-toggle-btn {
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: #0f172a;
 }
 
-@media (max-width: 576px) {
-    .row-cols-md-5 > * { width: 100%; }
+.panduan-toggle-btn:focus {
+    outline: none;
 }
 
 /* =========================================================
-   STATISTIK CARDS
+   STATISTIK CARDS (TAMPILAN MODERN KONSISTEN DENGAN ROLE LAIN)
 ========================================================= */
 .stat-grid-4 {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 14px;
+    margin-bottom: 20px;
 }
 
-.stat-card-box {
+.stat-card-clean {
     background: #ffffff;
     border: 1px solid var(--border-color);
-    border-radius: 18px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 16px;
     box-shadow: var(--card-shadow);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.25s ease;
+    min-height: 110px;
+    transition: all 0.2s ease;
 }
 
-.stat-card-box:hover {
+.stat-card-clean:hover {
     transform: translateY(-2px);
     box-shadow: var(--card-shadow-hover);
 }
 
-.stat-card-top {
+.stat-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
 }
 
-.stat-card-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #64748b;
-    margin-bottom: 6px;
-}
-
-.stat-card-value {
-    font-size: 26px;
+.stat-label {
+    font-size: 10px;
     font-weight: 800;
-    color: #0f172a;
-    line-height: 1.1;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-.stat-card-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+.stat-icon-square {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 14px;
+    flex-shrink: 0;
 }
 
-.icon-yellow { background: #fef08a; color: #ca8a04; }
-.icon-cyan   { background: #ccfbf1; color: var(--navbar-green-dark); }
-.icon-green  { background: #dcfce7; color: #15803d; }
-.icon-red    { background: #fecdd3; color: #e11d48; }
+/* WARNA PASTEL SAMA DENGAN DOKUMEN / FITUR ROLE LAIN */
+.bg-amber-light { background: #fef3c7; color: #f59e0b; }
+.bg-teal-light  { background: #ccfbf1; color: #14b8a6; }
+.bg-emerald-light { background: #dcfce7; color: #16a34a; }
+.bg-rose-light  { background: #ffe4e6; color: #f43f5e; }
 
-.stat-card-footer {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
+.stat-body {
+    margin-top: 6px;
+}
+
+.stat-number {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-desc {
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 11px;
-    color: #64748b;
 }
-
-.badge-status-pill {
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.badge-status-pill.aktif { background: #f1f5f9; color: #334155; }
-.badge-status-pill.ready { background: #dcfce7; color: #15803d; }
 
 .storage-progress-container {
     width: 100%;
-    margin-top: 14px;
+    margin-top: 6px;
 }
+
 .storage-bar-bg {
     width: 100%;
-    height: 6px;
+    height: 5px;
     background: #e2e8f0;
     border-radius: 10px;
     overflow: hidden;
 }
+
 .storage-bar-fill {
     height: 100%;
-    background: #e11d48;
+    background: #f43f5e;
     border-radius: 10px;
 }
 
 /* =========================================================
-   LAYOUT UTAMA
+   SECTION BARIS UTAMA (3 KOLOM SEJAJAR)
 ========================================================= */
-.dashboard-main-grid {
+.top-actions-grid {
     display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+    align-items: stretch;
 }
 
-/* =========================================================
-   QUICK UPLOAD HUB & STREAM
-========================================================= */
-.upload-hub-card {
+.dashboard-card-item {
     background: #ffffff;
     border: 1px solid var(--border-color);
-    border-radius: 20px;
-    padding: 24px;
+    border-radius: 12px;
+    padding: 16px;
     box-shadow: var(--card-shadow);
-    margin-bottom: 24px;
-}
-
-.hub-header {
+    height: 100%;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
+    flex-direction: column;
 }
 
-.hub-title {
-    font-size: 16px;
+.card-item-header {
+    margin-bottom: 12px;
+}
+
+.card-item-title {
+    font-size: 13.5px;
     font-weight: 800;
     color: #0f172a;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin: 0;
 }
 
-.hub-subtitle {
-    font-size: 12px;
+.card-item-subtitle {
+    font-size: 10.5px;
     color: #64748b;
     margin-top: 2px;
 }
 
-.btn-buat-folder {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--navbar-green-dark);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    transition: background 0.2s ease;
-}
-
-.btn-buat-folder:hover {
-    background: #f0fdfa;
-    color: var(--navbar-green);
-}
-
+/* QUICK UPLOAD STYLING */
 .upload-dropzone-link {
     display: block;
     text-decoration: none;
+    height: 100%;
 }
 
 .upload-dropzone {
-    border: 2px dashed #99f6e4;
+    border: 1.5px dashed #99f6e4;
     background: #f0fdfa;
-    border-radius: 16px;
-    padding: 36px 20px;
+    border-radius: 10px;
+    padding: 14px;
     text-align: center;
     cursor: pointer;
     transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    min-height: 120px;
 }
 
 .upload-dropzone:hover {
@@ -315,122 +268,49 @@ main > h2,
 }
 
 .upload-icon-circle {
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
     background: #0f172a;
     color: #ffffff;
     border-radius: 50%;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    margin-bottom: 12px;
+    font-size: 14px;
+    flex-shrink: 0;
 }
 
 .dropzone-text-main {
-    font-size: 13px;
+    font-size: 11.5px;
     font-weight: 700;
     color: #0f172a;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .dropzone-text-sub {
-    font-size: 11px;
+    font-size: 10px;
     color: #64748b;
 }
 
-.stream-section-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #0f172a;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-}
-
-.folder-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.folder-card {
-    display: flex;
-    align-items: center;
-    height: 56px;
-    padding: 0 16px;
-    border-radius: 14px;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    text-decoration: none;
-    color: #0f172a;
-    transition: all 0.2s ease;
-}
-
-.folder-card:hover {
-    background: #e2e8f0;
-    border-color: #eab308;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px -3px rgba(234, 179, 8, 0.25);
-}
-
-.folder-icon {
-    font-size: 24px;
-    color: #eab308;
-    margin-right: 12px;
-    display: flex;
-    align-items: center;
-    filter: drop-shadow(0 2px 4px rgba(234, 179, 8, 0.3));
-}
-
-.folder-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: #1e293b;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-/* =========================================================
-   RIGHT SIDEBAR & EXTRA WIDGETS
-========================================================= */
-.sidebar-widget-card {
-    background: #ffffff;
-    border: 1px solid var(--border-color);
-    border-radius: 20px;
-    padding: 22px;
-    box-shadow: var(--card-shadow);
-    margin-bottom: 20px;
-}
-
-.widget-title {
-    font-size: 14px;
-    font-weight: 800;
-    color: #0f172a;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
+/* AKTIVITAS STYLING */
 .activity-list {
     list-style: none;
     padding: 0;
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .activity-item {
     display: flex;
+    align-items: center;
     gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px dashed #f1f5f9;
+    padding: 8px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #f1f5f9;
     font-size: 11px;
-}
-
-.activity-item:last-child {
-    border-bottom: none;
 }
 
 .activity-icon {
@@ -443,61 +323,123 @@ main > h2,
     align-items: center;
     justify-content: center;
     flex: 0 0 24px;
+    font-size: 10px;
 }
 
-.quick-action-btn {
+/* STREAM DOKUMENTASI STYLING (KOMPAK) */
+.stream-folder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 170px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.folder-card-compact {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    border-radius: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
     background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #1e293b;
-    font-size: 12px;
-    font-weight: 700;
+    border: 1px solid var(--border-color);
     text-decoration: none;
+    color: #0f172a;
     transition: all 0.2s ease;
-    margin-bottom: 8px;
 }
 
-.quick-action-btn:last-child {
-    margin-bottom: 0;
+.folder-card-compact:hover {
+    background: #ffffff;
+    border-color: #f59e0b;
+    transform: translateX(2px);
+    box-shadow: 0 4px 10px -2px rgba(245, 158, 11, 0.2);
 }
 
-.quick-action-btn:hover {
-    background: #f0fdfa;
-    border-color: var(--navbar-green);
-    color: var(--navbar-green-dark);
+.folder-icon-compact {
+    font-size: 16px;
+    color: #f59e0b;
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
 }
 
-@media (max-width: 1024px) {
-    .dashboard-main-grid { grid-template-columns: 1fr; }
-    .stat-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.folder-name-compact {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e293b;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
-@media (max-width: 640px) {
-    .info-banner-cyan { flex-direction: column; align-items: flex-start; gap: 14px; }
-    .stat-grid-4 { grid-template-columns: 1fr; }
-    .folder-grid { grid-template-columns: 1fr; }
+
+/* =========================================================
+   MEDIA QUERIES (RESPONSIVE)
+========================================================= */
+@media (max-width: 1200px) {
+    .stat-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .top-actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .panduan-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .top-actions-grid {
+        grid-template-columns: 1fr;
+    }
+    .panduan-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .stat-grid-4 {
+        grid-template-columns: 1fr;
+    }
+    .panduan-grid {
+        grid-template-columns: 1fr;
+    }
+    .banner-title {
+        font-size: 18px;
+    }
 }
 </style>
 
 @php
     $userName = auth()->user()->name ?? 'Petugas';
+    $bytes = (float) ($totalBytes ?? (($storageMB ?? 0) * 1048576));
+    $storageLimitBytes = 1073741824;
+    if ($bytes >= 1073741824) {
+        $formattedStorage = number_format($bytes / 1073741824, 2) . ' GB';
+    } elseif ($bytes >= 1048576) {
+        $formattedStorage = number_format($bytes / 1048576, 2) . ' MB';
+    } elseif ($bytes >= 1024) {
+        $formattedStorage = number_format($bytes / 1024, 2) . ' KB';
+    } else {
+        $formattedStorage = number_format($bytes, 0) . ' B';
+    }
+    $storagePercentage = $storageLimitBytes > 0 ? min(($bytes / $storageLimitBytes) * 100, 100) : 0;
 @endphp
 
 <div class="drive-dashboard">
 
     {{-- ALERT FEEDBACK UMUM --}}
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -506,308 +448,255 @@ main > h2,
     {{-- 1. BANNER INFORMASI --}}
     <div class="info-banner-cyan">
         <div class="banner-content">
-            <div class="banner-dashboard-tag">
-                <i class="bi bi-grid-fill"></i> Dashboard Petugas
-            </div>
             <h2 class="banner-title">
-                Selamat Datang Kembali, {{ $userName }}! 👋
+                Selamat Datang Kembali, {{ $userName }}!
             </h2>
             <p class="banner-subtitle">
                 Papan informasi sistem dokumentasi liputan SIPEDOK. Pastikan seluruh foto dan video kegiatan ter-unggah secara rapi.
             </p>
         </div>
-        <div class="banner-badge">
-            <i class="bi bi-shield-check"></i> Akses Petugas Aktif
-        </div>
     </div>
 
-    {{-- 2. PANDUAN FITUR UTAMA PETUGAS --}}
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 18px;">
-        <div class="card-header bg-white py-3 border-bottom" style="border-radius: 18px 18px 0 0;">
-            <h6 class="fw-bold mb-0 text-dark">
-                <i class="bi bi-info-circle-fill me-2" style="color: var(--navbar-green);"></i>Panduan Fitur Utama Petugas
-            </h6>
+    {{-- 2. PANDUAN FITUR UTAMA PETUGAS (ACCORDION TOGGLE) --}}
+    <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
+        <div class="card-header bg-white py-3 border-0" style="border-radius: 12px;">
+            <button class="panduan-toggle-btn collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePanduan" aria-expanded="false" aria-controls="collapsePanduan">
+                <span class="fw-bold text-dark" style="font-size: 13.5px;">
+                    <i class="bi bi-question-circle-fill text-primary me-2"></i>Pusat Bantuan & Panduan Fitur
+                </span>
+                <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 text-muted fw-bold" style="font-size: 11px;">
+                    Buka Panduan disini <i class="bi bi-chevron-down ms-1"></i>
+                </span>
+            </button>
         </div>
-        <div class="card-body">
-            <div class="row g-3 row-cols-md-5">
-                <!-- Fitur 1: Data Kegiatan -->
-                <div>
-                    <div class="p-3 border rounded-3 bg-light h-100">
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="feature-icon-box me-2">
-                                <i class="bi bi-calendar2-event-fill"></i>
-                            </div>
-                            <h6 class="fw-bold text-dark mb-0" style="font-size: 13px;">1. Data Kegiatan</h6>
-                        </div>
-                        <p class="small text-muted mb-0" style="font-size: 11px; line-height: 1.4;">
-                            Mencari, memfilter (bulan/tahun), dan menjelajahi folder dokumentasi liputan secara interaktif.
-                        </p>
-                    </div>
-                </div>
 
-                <!-- Fitur 2: Kelola Folder -->
-                <div>
-                    <div class="p-3 border rounded-3 bg-light h-100">
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="feature-icon-box me-2">
-                                <i class="bi bi-folder-plus"></i>
+        <div id="collapsePanduan" class="collapse">
+            <div class="card-body pt-0 border-top">
+                <div class="panduan-grid pt-3">
+                    <!-- Fitur 1: Data Kegiatan -->
+                    <div>
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="feature-icon-box me-2">
+                                    <i class="bi bi-calendar2-event-fill"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0" style="font-size: 12px;">1. Data Kegiatan</h6>
                             </div>
-                            <h6 class="fw-bold text-dark mb-0" style="font-size: 13px;">2. Kelola Folder</h6>
+                            <p class="small text-muted mb-0" style="font-size: 10.5px; line-height: 1.4;">
+                                Mencari, memfilter (bulan/tahun), dan menjelajahi folder dokumentasi liputan secara interaktif.
+                            </p>
                         </div>
-                        <p class="small text-muted mb-0" style="font-size: 11px; line-height: 1.4;">
-                            Membuat folder agenda baru dengan mengisi nama kegiatan, lokasi, serta tanggal pelaksanaan.
-                        </p>
                     </div>
-                </div>
 
-                <!-- Fitur 3: Notifikasi WA Pimpinan -->
-                <div>
-                    <div class="p-3 border rounded-3 bg-light h-100">
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="feature-icon-box me-2" style="background-color: #25d366;">
-                                <i class="bi bi-whatsapp"></i>
+                    <!-- Fitur 2: Kelola Folder -->
+                    <div>
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="feature-icon-box me-2">
+                                    <i class="bi bi-folder-plus"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0" style="font-size: 12px;">2. Kelola Folder</h6>
                             </div>
-                            <h6 class="fw-bold text-dark mb-0" style="font-size: 13px;">3. Info WA Pimpinan</h6>
+                            <p class="small text-muted mb-0" style="font-size: 10.5px; line-height: 1.4;">
+                                Membuat folder agenda baru dengan mengisi nama kegiatan, lokasi, serta tanggal pelaksanaan.
+                            </p>
                         </div>
-                        <p class="small text-muted mb-0" style="font-size: 11px; line-height: 1.4;">
-                            Setelah membuat folder, gunakan tombol *📲 Kirim Notifikasi WA* di dalam folder untuk memberi tahu pimpinan via Fonnte.
-                        </p>
                     </div>
-                </div>
 
-                <!-- Fitur 4: Unggah Media -->
-                <div>
-                    <div class="p-3 border rounded-3 bg-light h-100">
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="feature-icon-box me-2">
-                                <i class="bi bi-cloud-arrow-up"></i>
+                    <!-- Fitur 3: Pilih Pimpinan -->
+                    <div>
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="feature-icon-box me-2" style="background-color: #0284c7;">
+                                    <i class="bi bi-person-lines-fill"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0" style="font-size: 12px;">3. Pilih Pimpinan</h6>
                             </div>
-                            <h6 class="fw-bold text-dark mb-0" style="font-size: 13px;">4. Unggah Media</h6>
+                            <p class="small text-muted mb-0" style="font-size: 10.5px; line-height: 1.4;">
+                                Buka detail folder, pilih nama pimpinan dari menu <strong>dropdown</strong> yang tersedia di dalam folder tersebut.
+                            </p>
                         </div>
-                        <p class="small text-muted mb-0" style="font-size: 11px; line-height: 1.4;">
-                            Mengunggah berkas foto dan video dokumentasi secara kilat melalui area *Quick Upload Hub*.
-                        </p>
                     </div>
-                </div>
 
-                <!-- Fitur 5: Pantau Storage -->
-                <div>
-                    <div class="p-3 border rounded-3 bg-light h-100">
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="feature-icon-box me-2">
-                                <i class="bi bi-hdd-network"></i>
+                    <!-- Fitur 4: Notifikasi WA -->
+                    <div>
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="feature-icon-box me-2" style="background-color: #25d366;">
+                                    <i class="bi bi-whatsapp"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0" style="font-size: 12px;">4. Kirim WA Pimpinan</h6>
                             </div>
-                            <h6 class="fw-bold text-dark mb-0" style="font-size: 13px;">5. Pantau Storage</h6>
+                            <p class="small text-muted mb-0" style="font-size: 10.5px; line-height: 1.4;">
+                                Setelah pimpinan dipilih, tekan tombol <strong>📲 Kirim Notifikasi WA</strong> untuk mengirim pesan otomatis via Fonnte.
+                            </p>
                         </div>
-                        <p class="small text-muted mb-0" style="font-size: 11px; line-height: 1.4;">
-                            Memantau kapasitas penyimpanan media dan riwayat aktivitas unggahan secara *real-time*.
-                        </p>
+                    </div>
+
+                    <!-- Fitur 5: Unggah Media & Storage -->
+                    <div>
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="feature-icon-box me-2">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0" style="font-size: 12px;">5. Unggah & Pantau</h6>
+                            </div>
+                            <p class="small text-muted mb-0" style="font-size: 10.5px; line-height: 1.4;">
+                                Buka menu <strong>Data Kegiatan</strong> untuk mengunggah media ke folder terkait. Gunakan <strong>Quick Upload Hub</strong> di dashboard sebagai pintasan cepat, serta pantau kapasitas penyimpanan secara real-time.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- 3. CARDS STATISTIK --}}
+    {{-- 3. CARDS STATISTIK (ISI VERSI AWAL + DESAIN VISUAL CONTOH ROLE LAIN) --}}
     <div class="stat-grid-4">
-        <div class="stat-card-box">
-            <div class="stat-card-top">
-                <div>
-                    <div class="stat-card-title">Total Folder Liputan</div>
-                    <div class="stat-card-value">{{ $totalFolder ?? 0 }}</div>
-                </div>
-                <div class="stat-card-icon icon-yellow">
+        <!-- CARD 1: TOTAL FOLDER LIPUTAN -->
+        <div class="stat-card-clean">
+            <div class="stat-header">
+                <span class="stat-label">TOTAL FOLDER LIPUTAN</span>
+                <div class="stat-icon-square bg-amber-light">
                     <i class="bi bi-folder-fill"></i>
                 </div>
             </div>
-            <div class="stat-card-footer">
-                <span><i class="bi bi-graph-up-arrow me-1"></i> Terbanyak bulan ini</span>
-                <span class="badge-status-pill aktif">Aktif</span>
+            <div class="stat-body">
+                <div class="stat-number">{{ $totalFolder ?? 0 }}</div>
+                <p class="stat-desc">Direktori Terbanyak Bulan Ini</p>
             </div>
         </div>
 
-        <div class="stat-card-box">
-            <div class="stat-card-top">
-                <div>
-                    <div class="stat-card-title">Total File Unggahan</div>
-                    <div class="stat-card-value">{{ ($totalFoto ?? 0) + ($totalVideo ?? 0) }}</div>
-                </div>
-                <div class="stat-card-icon icon-cyan">
+        <!-- CARD 2: TOTAL FILE UNGGAHAN -->
+        <div class="stat-card-clean">
+            <div class="stat-header">
+                <span class="stat-label">TOTAL FILE UNGGAHAN</span>
+                <div class="stat-icon-square bg-teal-light">
                     <i class="bi bi-cloud-arrow-up-fill"></i>
                 </div>
             </div>
-            <div class="stat-card-footer">
-                <span><i class="bi bi-image me-1"></i> {{ $totalFoto ?? 0 }} Foto</span>
-                <span><i class="bi bi-camera-reels me-1"></i> {{ $totalVideo ?? 0 }} Video</span>
+            <div class="stat-body">
+                <div class="stat-number">{{ ($totalFoto ?? 0) + ($totalVideo ?? 0) }}</div>
+                <p class="stat-desc">
+                    <span>{{ $totalFoto ?? 0 }} Foto</span>
+                    <span>{{ $totalVideo ?? 0 }} Video</span>
+                </p>
             </div>
         </div>
 
-        <div class="stat-card-box">
-            <div class="stat-card-top">
-                <div>
-                    <div class="stat-card-title">Aktivitas Hari Ini</div>
-                    <div class="stat-card-value">{{ $todayUploadsCount ?? 0 }}</div>
-                </div>
-                <div class="stat-card-icon icon-green">
+        <!-- CARD 3: AKTIVITAS HARI INI -->
+        <div class="stat-card-clean">
+            <div class="stat-header">
+                <span class="stat-label">AKTIVITAS HARI INI</span>
+                <div class="stat-icon-square bg-emerald-light">
                     <i class="bi bi-lightning-charge-fill"></i>
                 </div>
             </div>
-            <div class="stat-card-footer">
-                <span><i class="bi bi-clock-history me-1"></i> Update real-time</span>
-                <span class="badge-status-pill ready">Siap</span>
+            <div class="stat-body">
+                <div class="stat-number">{{ $uploadHariIni ?? 0 }}</div>
+                <p class="stat-desc">Pembaruan Real-time</p>
             </div>
         </div>
 
-        <div class="stat-card-box">
-            <div class="stat-card-top">
-                <div>
-                    <div class="stat-card-title">Penggunaan Storage</div>
-                    <div class="stat-card-value">{{ $storageUsedFormatted ?? '0.0 MB' }}</div>
-                </div>
-                <div class="stat-card-icon icon-red">
+        <!-- CARD 4: PENGGUNAAN STORAGE -->
+       <!-- CARD 4: PENGGUNAAN STORAGE -->
+        <div class="stat-card-clean">
+            <div class="stat-header">
+                <span class="stat-label">PENGGUNAAN STORAGE</span>
+                <div class="stat-icon-square bg-rose-light">
                     <i class="bi bi-hdd-stack-fill"></i>
                 </div>
             </div>
-            <div class="storage-progress-container">
-                <div class="storage-bar-bg">
-                    <div class="storage-bar-fill" style="width: {{ $storagePercentage ?? 5 }}%;"></div>
-                </div>
+            <div class="stat-body">
+                <div class="stat-number">{{ $formattedStorage }}</div>
             </div>
         </div>
     </div>
 
-    {{-- 4. LAYOUT UTAMA --}}
-    <div class="dashboard-main-grid">
+    {{-- 4. BARIS TAMPILAN 3 KOLOM SEJAJAR --}}
+    <div class="top-actions-grid">
+        
+        {{-- KOLOM 1: QUICK UPLOAD HUB --}}
+        <div class="dashboard-card-item">
+            <div class="card-item-header">
+                <h3 class="card-item-title">⚡ Quick Upload Hub</h3>
+                <div class="card-item-subtitle">Unggah dokumentasi baru secara kilat</div>
+            </div>
 
-        {{-- KOLOM KIRI --}}
-        <div>
-            {{-- QUICK UPLOAD HUB --}}
-            <div class="upload-hub-card">
-                <div class="hub-header">
-                    <div>
-                        <h3 class="hub-title">⚡ Quick Upload Hub</h3>
-                        <div class="hub-subtitle">Unggah dokumentasi baru secara kilat ke folder aktif</div>
+            <a href="{{ Route::has('petugas.kegiatan.create') ? route('petugas.kegiatan.create') : url('petugas/kegiatan/create') }}" class="upload-dropzone-link">
+                <div class="upload-dropzone">
+                    <div class="upload-icon-circle">
+                        <i class="bi bi-arrow-up"></i>
                     </div>
-                    @if(Route::has('petugas.kegiatan.create'))
-                        <a href="{{ route('petugas.kegiatan.create') }}" class="btn-buat-folder">
-                            <i class="bi bi-plus-lg"></i> Buat Folder Baru
-                        </a>
-                    @endif
-                </div>
-
-                <a href="{{ Route::has('petugas.kegiatan.create') ? route('petugas.kegiatan.create') : url('petugas/kegiatan/create') }}" class="upload-dropzone-link">
-                    <div class="upload-dropzone">
-                        <div class="upload-icon-circle">
-                            <i class="bi bi-arrow-up"></i>
-                        </div>
+                    <div>
                         <div class="dropzone-text-main">
-                            Klik di sini untuk upload cepat foto/video liputan
+                            Upload Cepat Media
                         </div>
                         <div class="dropzone-text-sub">
-                            Mendukung format JPG, PNG, MP4, MOV. File akan langsung terorganisir di sistem.
+                            Klik untuk menambah foto/video baru
                         </div>
                     </div>
-                </a>
-            </div>
-
-            {{-- STREAM DOKUMENTASI TERBARU --}}
-            <div>
-                <div class="stream-section-title">
-                    <i class="bi bi-play-btn-fill text-danger"></i> Stream Dokumentasi Terbaru
                 </div>
-
-                @if(isset($folders) && $folders->count() > 0)
-                    <div class="folder-grid">
-                        @foreach($folders as $folder)
-                            @php $folderName = $folder->nama_folder ?? $folder->nama ?? 'Folder Liputan'; @endphp
-                            <a href="{{ Route::has('petugas.folder.show') ? route('petugas.folder.show', $folder->id) : '#' }}" class="folder-card">
-                                <div class="folder-icon">
-                                    <i class="bi bi-folder-fill"></i>
-                                </div>
-                                <div class="folder-name" title="{{ $folderName }}">{{ $folderName }}</div>
-                            </a>
-                        @endforeach
-                    </div>
-                @else
-                    {{-- VISUAL KHUSUS JIKA EMPTY / KOSONG --}}
-                    <div class="card border-0 shadow-sm text-center py-5 px-4" style="border-radius: 18px; background: #ffffff;">
-                        <div class="mb-3">
-                            <div class="d-inline-flex align-items-center justify-content-center bg-light text-warning rounded-circle" style="width: 70px; height: 70px;">
-                                <i class="bi bi-folder-plus" style="font-size: 32px;"></i>
-                            </div>
-                        </div>
-                        <h6 class="fw-bold text-dark mb-1">Belum Ada Folder Dokumentasi</h6>
-                        <p class="text-muted small mb-3" style="max-width: 420px; margin: 0 auto; font-size: 12px;">
-                            Mulai dengan membuat folder kegiatan pertama Anda untuk mengorganisir foto dan video liputan secara rapi.
-                        </p>
-                        @if(Route::has('petugas.kegiatan.create'))
-                            <div>
-                                <a href="{{ route('petugas.kegiatan.create') }}" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-bold" style="background-color: var(--navbar-green); border: none;">
-                                    <i class="bi bi-plus-circle me-1"></i> Buat Folder Pertama
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-                @endif
-            </div>
+            </a>
         </div>
 
-        {{-- KOLOM KANAN (SIDEBAR) --}}
-        <div>
-            {{-- WIDGET PANDUAN CEPAT NOTIFIKASI --}}
-            <div class="sidebar-widget-card" style="background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-color: #bbf7d0;">
-                <div class="widget-title text-success">
-                    <i class="bi bi-whatsapp"></i> Alur Notifikasi Pimpinan
-                </div>
-                <div class="text-muted mb-3" style="font-size: 11px; line-height: 1.5;">
-                    Ingin mengirim notifikasi ke pimpinan?
-                </div>
-                <ol class="ps-3 mb-0 text-muted" style="font-size: 11px; line-height: 1.6;">
-                    <li class="mb-1">Buat / Buka *Folder Kegiatan*.</li>
-                    <li class="mb-1">Klik tombol <strong class="text-success">📲 Kirim Notifikasi WA</strong> di halaman detail folder.</li>
-                    <li>Pilih nama pimpinan dan klik *Kirim Sekarang*.</li>
-                </ol>
-            </div>
-
-            {{-- WIDGET PINTASAN CEPAT --}}
-            <div class="sidebar-widget-card">
-                <div class="widget-title">
-                    <i class="bi bi-lightning-charge-fill text-warning"></i> Pintasan Cepat
-                </div>
-
-                @if(Route::has('petugas.kegiatan.index'))
-                    <a href="{{ route('petugas.kegiatan.index') }}" class="quick-action-btn">
-                        <i class="bi bi-folder2-open text-primary fs-5"></i>
-                        <span>Lihat Semua Kegiatan</span>
-                    </a>
-                @endif
-            </div>
-
-            {{-- WIDGET AKTIVITAS KEGIATAN TERAKHIR --}}
-            <div class="sidebar-widget-card">
-                <div class="widget-title">
+        {{-- KOLOM 2: AKTIVITAS TERAKHIR --}}
+        <div class="dashboard-card-item">
+            <div class="card-item-header">
+                <h3 class="card-item-title">
                     <i class="bi bi-activity text-info"></i> Aktivitas Terakhir
-                </div>
-
-                @if(isset($recentActivities) && count($recentActivities) > 0)
-                    <ul class="activity-list">
-                        @foreach($recentActivities as $act)
-                            <li class="activity-item">
-                                <div class="activity-icon"><i class="bi bi-check-circle-fill"></i></div>
-                                <div>
-                                    <strong style="color: #0f172a; display: block;">{{ $act->title ?? 'Mengunggah File' }}</strong>
-                                    <span style="color: #64748b;">{{ isset($act->created_at) ? \Carbon\Carbon::parse($act->created_at)->diffForHumans() : 'Baru saja' }}</span>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                @else
-                    <div class="text-center py-4 text-muted" style="font-size: 11px;">
-                        <i class="bi bi-clock-history d-block mb-1 fs-4 text-secondary"></i>
-                        Belum ada riwayat aktivitas.
-                    </div>
-                @endif
+                </h3>
+                <div class="card-item-subtitle">Riwayat tindakan terbaru petugas</div>
             </div>
+
+            @if(isset($recentActivities) && count($recentActivities) > 0)
+                <ul class="activity-list">
+                    @foreach($recentActivities->take(2) as $act)
+                        <li class="activity-item">
+                            <div class="activity-icon"><i class="bi bi-check-circle-fill"></i></div>
+                            <div>
+                                <strong style="color: #0f172a; display: block; font-size: 11px;">{{ $act->title ?? 'Mengunggah File' }}</strong>
+                                <span style="color: #64748b; font-size: 9.5px;">{{ isset($act->created_at) ? \Carbon\Carbon::parse($act->created_at)->diffForHumans() : 'Baru saja' }}</span>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <div class="text-center py-3 text-muted" style="font-size: 11px;">
+                    <i class="bi bi-clock-history d-block mb-1 fs-5 text-secondary"></i>
+                    Belum ada riwayat aktivitas.
+                </div>
+            @endif
+        </div>
+
+        {{-- KOLOM 3: STREAM DOKUMENTASI TERBARU --}}
+        <div class="dashboard-card-item">
+            <div class="card-item-header">
+                <h3 class="card-item-title">
+                    <i class="bi bi-play-btn-fill text-danger"></i> Dokumentasi Terbaru
+                </h3>
+                <div class="card-item-subtitle">Daftar folder liputan aktif</div>
+            </div>
+
+            @if(isset($folders) && $folders->count() > 0)
+                <div class="stream-folder-list">
+                    @foreach($folders->take(4) as $folder)
+                        @php $folderName = $folder->nama_folder ?? $folder->nama ?? 'Folder Liputan'; @endphp
+                        <a href="{{ Route::has('petugas.folder.show') ? route('petugas.folder.show', $folder->id) : '#' }}" class="folder-card-compact">
+                            <div class="folder-icon-compact">
+                                <i class="bi bi-folder-fill"></i>
+                            </div>
+                            <div class="folder-name-compact" title="{{ $folderName }}">{{ $folderName }}</div>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <div class="text-center py-3 text-muted" style="font-size: 11px;">
+                    <i class="bi bi-folder-x d-block mb-1 fs-5 text-secondary"></i>
+                    Belum ada folder dokumentasi.
+                </div>
+            @endif
         </div>
 
     </div>

@@ -9,7 +9,9 @@ class ActivityLogController extends Controller
 {
     public function index()
     {
-        $logs = ActivityLog::with(['user', 'dokumentasi'])->latest()->paginate(20);
+        // Eager loading user, dokumentasi, dan folder
+        $logs = ActivityLog::with(['user', 'dokumentasi', 'folder'])->latest()->paginate(20);
+
         return view('admin.activity_logs.index', compact('logs'));
     }
 }

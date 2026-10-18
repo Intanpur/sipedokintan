@@ -48,8 +48,12 @@
 
         <!-- Card Body -->
         <div class="card-body p-4 p-md-5">
-            <form action="{{ route('admin.datapetugas.store') }}" method="POST">
+            <form action="{{ route('admin.datapetugas.store') }}" method="POST" autocomplete="off">
                 @csrf
+
+                <!-- Trik Dummy Input untuk mematikan Autofill Password bawaan Browser/Chrome -->
+                <input type="text" name="prevent_autofill_username" style="display:none" tabindex="-1">
+                <input type="password" name="prevent_autofill_password" style="display:none" tabindex="-1">
 
                 <div class="row g-4">
                     <!-- Nama Lengkap -->
@@ -67,6 +71,7 @@
                                    class="form-control border-0 py-2.5 text-dark shadow-none @error('nama') is-invalid @enderror" 
                                    placeholder="Contoh: Ahmad Subagja, S.Kom" 
                                    value="{{ old('nama') }}" 
+                                   autocomplete="off"
                                    required>
                         </div>
                         @error('nama')
@@ -89,6 +94,7 @@
                                    class="form-control border-0 py-2.5 text-dark shadow-none @error('username') is-invalid @enderror" 
                                    placeholder="Contoh: ahmad_subagja" 
                                    value="{{ old('username') }}" 
+                                   autocomplete="off"
                                    required>
                         </div>
                         @error('username')
@@ -110,6 +116,7 @@
                                    id="password" 
                                    class="form-control border-0 py-2.5 text-dark shadow-none @error('password') is-invalid @enderror" 
                                    placeholder="Minimal 6-8 karakter" 
+                                   autocomplete="new-password"
                                    required>
                         </div>
                         @error('password')
@@ -131,7 +138,8 @@
                                    id="no_hp" 
                                    class="form-control border-0 py-2.5 text-dark shadow-none @error('no_hp') is-invalid @enderror" 
                                    placeholder="Contoh: 081234567890" 
-                                   value="{{ old('no_hp') }}">
+                                   value="{{ old('no_hp') }}"
+                                   autocomplete="off">
                         </div>
                         @error('no_hp')
                             <div class="text-danger small mt-1 font-semibold"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>

@@ -1,65 +1,392 @@
+
 @extends('layouts.app')
 
 @section('title', 'Profil Saya')
-@section('page-title', 'Profil Saya')
+
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-6 offset-md-3">
-            <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-4">Informasi Profil</h5>
+<div class="container-fluid px-3 px-md-4 py-3 profile-page">
 
-                    @if(session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            {{ session('success') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    @endif
-
-                    <form action="{{ route('profile.update') }}" method="POST">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Nama Lengkap</label>
-                            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $user->name) }}" required>
-                            @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Alamat Email</label>
-                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
-                            @error('email')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Nomor WhatsApp / HP</label>
-                            <input type="text" name="no_hp" class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp', $user->no_hp) }}" placeholder="Contoh: 08123456789">
-                            @error('no_hp')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Role</label>
-                            <input type="text" class="form-control text-capitalize bg-light" value="{{ $user->role }}" readonly>
-                        </div>
-
-                        <hr class="my-4">
-
-                        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold" style="background-color: var(--toska-primary); border: none;">
-                            <i class="bi bi-save me-1"></i> Simpan Perubahan
-                        </button>
-                    </form>
-                </div>
+    {{-- Header Profil --}}
+    <div class="profile-header rounded-4 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="profile-header-icon">
+                <i class="bi bi-person-vcard"></i>
+            </div>
+            <div>
+                <h4 class="fw-bold mb-1">Profil Saya</h4>
+                <p class="mb-0">
+                    Informasi akun dan hak akses pengguna SIPEDOK.
+                </p>
             </div>
         </div>
     </div>
+
+    {{-- Pesan Error --}}
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm"
+             role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            {{ session('error') }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    @endif
+
+    <div class="row justify-content-center g-4">
+
+        {{-- Kartu Identitas --}}
+        <div class="col-12 col-lg-4 col-xl-3">
+            <div class="card profile-card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 text-center">
+
+                    <div class="profile-avatar mx-auto mb-3">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <h5 class="fw-bold mb-1 text-dark">
+                        {{ $user->name ?: 'Pengguna SIPEDOK' }}
+                    </h5>
+
+                    <p class="text-muted small mb-3">
+                        {{ $user->email ?: 'Email belum tersedia' }}
+                    </p>
+
+                    <span class="role-badge">
+                        <i class="bi bi-shield-check me-1"></i>
+                        {{ ucfirst($user->role ?? 'Pengguna') }}
+                    </span>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex align-items-center text-start gap-3">
+                        <div class="mini-icon">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Status Akun</div>
+                            <div class="fw-semibold small text-success">
+                                <i class="bi bi-circle-fill me-1"
+                                   style="font-size: 7px;"></i>
+                                Terdaftar
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {{-- Informasi Profil --}}
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="card profile-card border-0 shadow-sm rounded-4 h-100">
+
+                <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="section-icon">
+                            <i class="bi bi-person-lines-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Informasi Profil</h5>
+                            <p class="text-muted small mb-0">
+                                Detail identitas akun yang terdaftar di sistem.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body px-4 pt-3 pb-4">
+
+                    {{-- Nama Lengkap --}}
+                    <div class="profile-field mb-3">
+                        <label class="form-label">
+                            <i class="bi bi-person me-2"></i>
+                            Nama Lengkap
+                        </label>
+
+                        <div class="input-group profile-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-person-badge"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ $user->name ?? '-' }}"
+                                   readonly>
+                            <span class="input-group-text readonly-label">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Email --}}
+                    <div class="profile-field mb-3">
+                        <label class="form-label">
+                            <i class="bi bi-envelope me-2"></i>
+                            Alamat Email
+                        </label>
+
+                        <div class="input-group profile-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-at"></i>
+                            </span>
+                            <input type="email"
+                                   class="form-control"
+                                   value="{{ $user->email ?? '-' }}"
+                                   readonly>
+                            <span class="input-group-text readonly-label">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Nomor HP --}}
+                    <div class="profile-field mb-3">
+                        <label class="form-label">
+                            <i class="bi bi-whatsapp me-2"></i>
+                            Nomor WhatsApp / HP
+                        </label>
+
+                        <div class="input-group profile-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ $user->no_hp ?: '-' }}"
+                                   readonly>
+                            <span class="input-group-text readonly-label">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Role --}}
+                    <div class="profile-field mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-shield-check me-2"></i>
+                            Role / Hak Akses
+                        </label>
+
+                        <div class="input-group profile-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-person-gear"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control text-capitalize"
+                                   value="{{ $user->role ?? '-' }}"
+                                   readonly>
+                            <span class="input-group-text readonly-label">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Informasi Hak Akses --}}
+                    <div class="access-info rounded-3 p-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="access-info-icon">
+                                <i class="bi bi-info-circle-fill"></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    Informasi Pengelolaan Akun
+                                </h6>
+                                <p class="small mb-0">
+                                    Informasi profil ini hanya dapat dilihat
+                                    oleh pengguna. Perubahan data akun, status
+                                    petugas, dan pengelolaan kegiatan dilakukan
+                                    oleh Admin sesuai dengan hak akses yang
+                                    diberikan melalui menu pengelolaan sistem.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
+
+<style>
+    .profile-page {
+        color: #334155;
+    }
+
+    .profile-header {
+        background: linear-gradient(120deg, #0f766e, #0d9488);
+        color: #ffffff;
+        padding: 22px 26px;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+    }
+
+    .profile-header h4 {
+        font-size: 1.25rem;
+        color: #ffffff;
+    }
+
+    .profile-header p {
+        color: #e6fffa;
+        font-size: 0.84rem;
+    }
+
+    .profile-header-icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        font-size: 1.5rem;
+    }
+
+    .profile-card {
+        background: #ffffff;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .profile-card:hover {
+        box-shadow: 0 8px 24px rgba(15, 118, 110, 0.09) !important;
+    }
+
+    .profile-avatar {
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0d9488, #064e3b);
+        color: #ffffff;
+        font-size: 2.8rem;
+        box-shadow: 0 5px 14px rgba(13, 148, 136, 0.22);
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 15px;
+        border-radius: 50px;
+        color: #0f766e;
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .mini-icon,
+    .section-icon {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-size: 1.1rem;
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .profile-field .form-label {
+        color: #475569;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .profile-field .form-label i {
+        color: #0d9488;
+    }
+
+    .profile-input {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .profile-input .input-group-text {
+        background: #f8fafc;
+        color: #0f766e;
+        border-color: #e2e8f0;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .profile-input .form-control {
+        min-height: 43px;
+        background: #f8fafc;
+        color: #334155;
+        border-color: #e2e8f0;
+        font-size: 0.86rem;
+        box-shadow: none;
+    }
+
+    .profile-input .form-control:focus {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        box-shadow: none;
+    }
+
+    .readonly-label {
+        color: #94a3b8 !important;
+    }
+
+    .access-info {
+        background: #f0fdfa;
+        border: 1px solid #ccfbf1;
+    }
+
+    .access-info-icon {
+        color: #0d9488;
+        font-size: 1.15rem;
+        padding-top: 1px;
+    }
+
+    .access-info h6 {
+        color: #115e59;
+        font-size: 0.85rem;
+    }
+
+    .access-info p {
+        color: #475569;
+        line-height: 1.65;
+        font-size: 0.78rem;
+    }
+
+    @media (max-width: 767.98px) {
+        .profile-header {
+            padding: 18px;
+        }
+
+        .profile-header-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 1.25rem;
+        }
+
+        .profile-header h4 {
+            font-size: 1.1rem;
+        }
+
+        .profile-header p {
+            line-height: 1.6;
+        }
+
+        .profile-card .card-body {
+            padding: 20px !important;
+        }
+    }
+</style>
 @endsection

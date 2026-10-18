@@ -40,26 +40,25 @@ class DashboardController extends Controller
                 ->count();
         }
 
-       
-// 3. TABEL MONITORING KEGIATAN TERBARU
-$kegiatanTerbaru = Kegiatan::with(['folder.user', 'createdBy'])
-    ->withCount('folder')
-    ->latest()
-    ->take(5)
-    ->get();
+        // 3. TABEL MONITORING KEGIATAN TERBARU (PERBAIKAN: Hanya ambil yang folder & isinya masih ada)
+        $kegiatanTerbaru = Kegiatan::with(['folder.user', 'folder.dokumentasi', 'createdBy'])
+            ->whereHas('folder.dokumentasi')
+            ->latest()
+            ->take(5)
+            ->get();
 
-       // 4. WIDGET FOLDER TERBARU (Hitung jumlah foto dan video per folder)
-$folderTerbaru = FolderDokumentasi::withCount([
-    'dokumentasi as foto_count' => function ($query) {
-        $query->where('tipe_file', 'foto');
-    },
-    'dokumentasi as video_count' => function ($query) {
-        $query->where('tipe_file', 'video');
-    }
-])
-->latest()
-->take(5)
-->get();
+        // 4. WIDGET FOLDER TERBARU (Hitung jumlah foto dan video per folder)
+        $folderTerbaru = FolderDokumentasi::withCount([
+            'dokumentasi as foto_count' => function ($query) {
+                $query->where('tipe_file', 'foto');
+            },
+            'dokumentasi as video_count' => function ($query) {
+                $query->where('tipe_file', 'video');
+            }
+        ])
+        ->latest()
+        ->take(5)
+        ->get();
 
         // 5. WIDGET AKTIVITAS HARI INI
         $folderHariIni          = FolderDokumentasi::whereDate('created_at', $today)->count();
@@ -68,24 +67,22 @@ $folderTerbaru = FolderDokumentasi::withCount([
         $kegiatanSelesaiHariIni = Kegiatan::whereDate('created_at', $today)->count();
 
         // 6. TABEL STATUS & AKTIVITAS TIM AKTIF
-        // Ambil log aktivitas terbaru beserta relasi user
-        // 6. TABEL STATUS & AKTIVITAS TIM AKTIF
-$recentActivities = ActivityLog::with('user')
-    ->latest()
-    ->take(10)
-    ->get();
+        $recentActivities = ActivityLog::with('user')
+            ->latest()
+            ->take(10)
+            ->get();
 
-// Fallback jika ActivityLog kosong: Ambil user yang diurutkan berdasarkan aktivitas paling akhir (updated_at)
-$userStatusList = User::orderBy('updated_at', 'desc')->get()->map(function ($user) {
-    // Pastikan Carbon membaca waktu berdasarkan timezone Asia/Jakarta
-    $lastActive = $user->updated_at ? Carbon::parse($user->updated_at)->timezone('Asia/Jakarta') : null;
-    
-    // User dianggap ONLINE jika beraktivitas dalam 10 menit terakhir
-    $user->is_online = $lastActive ? $lastActive->gt(Carbon::now('Asia/Jakarta')->subMinutes(10)) : false;
-    $user->last_active_time = $lastActive;
-    
-    return $user;
-});
+        // Fallback jika ActivityLog kosong: Ambil user yang diurutkan berdasarkan aktivitas paling akhir (updated_at)
+        $userStatusList = User::orderBy('updated_at', 'desc')->get()->map(function ($user) {
+            $lastActive = $user->updated_at ? Carbon::parse($user->updated_at)->timezone('Asia/Jakarta') : null;
+            
+            // User dianggap ONLINE jika beraktivitas dalam 10 menit terakhir
+            $user->is_online = $lastActive ? $lastActive->gt(Carbon::now('Asia/Jakarta')->subMinutes(10)) : false;
+            $user->last_active_time = $lastActive;
+            
+            return $user;
+        });
+
         // 7. Data User untuk Modal / Peran User
         $users = User::latest()->get();
 

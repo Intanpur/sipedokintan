@@ -1,102 +1,51 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Folder - ' . ($folder->nama_folder ?? 'SIPEDOK'))
+@section('title', 'Detail Monitoring Aktivitas - ' . ($folder->nama_folder ?? 'SIPEDOK'))
 
 @section('content')
 <!-- GOOGLE FONTS & BOOTSTRAP ICONS -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<!-- TEMA HIJAU TOSKA & CUSTOM STYLES -->
 <style>
     :root {
-        --toska-primary: #0d9488;
-        --toska-dark: #0f766e;
-        --toska-light: #14b8a6;
-        --toska-accent: #2dd4bf;
-        --toska-subtle: #ccfbf1;
-        --bg-body: #f1f5f9;
-        --card-bg: #ffffff;
-        --text-dark: #0f172a;
-        --text-muted: #475569;
-        --border-color: #cbd5e1;
+        --primary-color: #0b8a7c;
+        --primary-dark: #086b60;
+        --bg-main: #f8fafc;
+        --card-border: #e2e8f0;
     }
 
     body {
-        background-color: var(--bg-body) !important;
+        background-color: var(--bg-main) !important;
         font-family: 'Plus Jakarta Sans', sans-serif;
-        color: var(--text-dark);
+        color: #334155;
     }
 
-    .toska-card {
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 16px;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .toska-banner {
-        background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
-        border-radius: 20px;
-        box-shadow: 0 10px 25px rgba(13, 148, 136, 0.3);
-    }
-
-    /* Badges */
-    .badge-toska {
-        background-color: var(--toska-subtle);
-        color: var(--toska-dark);
-        font-weight: 700;
-        border: 1px solid rgba(13, 148, 136, 0.3);
-        border-radius: 8px;
-        padding: 5px 10px;
-    }
-
-    .badge-amber {
-        background-color: #fef3c7;
-        color: #92400e;
-        font-weight: 700;
-        border: 1px solid #fde68a;
-        border-radius: 8px;
-        padding: 5px 10px;
-    }
-
-    .badge-rose {
-        background-color: #ffe4e6;
-        color: #9f1239;
-        font-weight: 700;
-        border: 1px solid #fecdd3;
-        border-radius: 8px;
-        padding: 5px 10px;
-    }
-
-    .badge-cyan {
-        background-color: #e0f2fe;
-        color: #075985;
-        font-weight: 700;
-        border: 1px solid #bae6fd;
-        border-radius: 8px;
-        padding: 5px 10px;
-    }
-
-    /* Drive Grid Card Styling */
-    .media-card {
-        border: 1px solid var(--border-color);
-        border-radius: 14px;
+    .card-modern {
         background: #ffffff;
-        transition: all 0.25s ease-in-out;
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .media-card {
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        background: #ffffff;
+        transition: all 0.2s ease-in-out;
         overflow: hidden;
-        position: relative;
+        cursor: pointer;
     }
 
     .media-card:hover {
-        transform: translateY(-4px);
-        border-color: var(--toska-primary);
-        box-shadow: 0 10px 20px rgba(13, 148, 136, 0.15);
+        transform: translateY(-2px);
+        border-color: #cbd5e1;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
     }
 
     .media-thumb-container {
-        height: 160px;
-        background-color: #0f172a;
+        height: 140px;
+        background-color: #f1f5f9;
         position: relative;
         overflow: hidden;
         display: flex;
@@ -112,7 +61,7 @@
     }
 
     .media-card:hover .media-thumb-img {
-        transform: scale(1.05);
+        transform: scale(1.03);
     }
 
     .play-overlay {
@@ -120,440 +69,626 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 48px;
-        height: 48px;
-        background: rgba(13, 148, 136, 0.85);
+        width: 40px;
+        height: 40px;
+        background: rgba(15, 23, 42, 0.65);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #ffffff;
-        font-size: 22px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        font-size: 18px;
     }
 
-    /* Timeline Items */
-    .timeline-container {
-        position: relative;
-        padding-left: 20px;
-        border-left: 2px solid #e2e8f0;
+    /* BADGE GRID VIEW NETRAL (PUTIH / SLATE LIGHT) */
+    .badge-media-neutral {
+        background-color: #ffffff;
+        color: #475569;
+        font-weight: 600;
+        font-size: 10px;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
-    .timeline-item {
-        position: relative;
-        padding-bottom: 20px;
+    /* Filter Buttons */
+    .filter-btn-custom {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.825rem;
+        padding: 0.4rem 0.9rem;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
     }
 
-    .timeline-item::before {
-        content: '';
+    .filter-btn-custom.active, .filter-btn-custom:hover {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+
+    /* View Switcher Buttons (Grid / List) */
+    .view-btn-custom {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.825rem;
+        padding: 0.4rem 0.9rem;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .view-btn-custom:hover {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #1e293b;
+    }
+
+    .view-btn-custom.active {
+        background-color: #e2e8f0;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    .search-container {
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .search-container .input-group-text {
+        background-color: #ffffff;
+        border-color: #cbd5e1;
+        color: #94a3b8;
+        border-radius: 8px 0 0 8px;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .search-container .form-control {
+        border-color: #cbd5e1;
+        font-size: 0.875rem;
+        padding: 0.375rem 0.75rem;
+        height: auto;
+    }
+
+    .search-container .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: none;
+    }
+
+    .table-list-view tbody tr {
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    
+    .table-list-view tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    .modal-fullscreen-custom {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+    }
+
+    .modal-fullscreen-custom .modal-content {
+        height: 100vh;
+        border: none;
+        border-radius: 0;
+        background-color: #0f172a;
+    }
+
+    .viewer-header-custom {
+        background: #1e293b;
+        padding: 12px 24px;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .nav-drive-btn {
         position: absolute;
-        left: -26px;
-        top: 2px;
-        width: 12px;
-        height: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(30, 41, 59, 0.8);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 50%;
-        background-color: var(--toska-primary);
-        border: 2px solid #ffffff;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        transition: all 0.2s ease;
+        z-index: 1060;
+    }
+
+    .nav-drive-btn:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .nav-drive-prev { left: 24px; }
+    .nav-drive-next { right: 24px; }
+
+    .btn-icon-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-icon-circle:hover {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
     }
 </style>
 
-<div class="container-fluid pb-5 pt-3">
+<div class="container-fluid px-4 py-3">
 
-    <!-- 1. HERO BANNER FOLDER & NAVIGASI -->
-    <div class="toska-banner p-4 p-lg-5 text-white mb-4 position-relative">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>
-                <a href="{{ route('admin.folder.index') }}" class="btn btn-sm btn-light rounded-pill px-3 py-1 fw-bold mb-3 shadow-sm" style="color: var(--toska-dark);">
-                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Folder
-                </a>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <i class="bi bi-folder2-open fs-2 text-warning"></i>
-                    <h2 class="fw-extrabold text-white mb-0" style="font-weight: 800;">
-                        {{ $folder->nama_folder }}
-                    </h2>
+    {{-- HEADER HALAMAN --}}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark">Detail Monitoring Aktivitas</h5>
+        <a href="{{ route('admin.folder.index') }}" class="btn btn-outline-secondary btn-sm px-3 rounded-2 fw-medium">
+            <i class="bi bi-arrow-left me-1"></i> Kembali
+        </a>
+    </div>
+
+    {{-- DETAIL INFORMASI --}}
+    <div class="card card-modern mb-3">
+        <div class="card-header bg-white border-bottom py-2 px-3">
+            <span class="fw-bold text-dark fs-7"><i class="bi bi-folder-fill text-warning me-2"></i>Informasi Kegiatan & Pengunggah</span>
+        </div>
+        <div class="card-body p-3">
+            <div class="row g-3 fs-7 align-items-center">
+                <div class="col-md-3">
+                    <span class="text-muted d-block text-uppercase fw-bold fs-8">NAMA KEGIATAN</span>
+                    <span class="fw-semibold text-primary">{{ $folder->kegiatan->nama_kegiatan ?? $folder->nama_folder }}</span>
                 </div>
-                <p class="fs-6 mb-0" style="color: #e6fffa; font-weight: 500;">
-                    <i class="bi bi-calendar-event me-1"></i> Kegiatan: <strong>{{ $folder->kegiatan->nama_kegiatan ?? 'Kegiatan Umum' }}</strong>
-                </p>
-            </div>
-
-            <!-- BAGIAN 8: TOMBOL DOWNLOAD ZIP -->
-            <div class="d-flex flex-wrap gap-2">
-                <div class="dropdown">
-                    <button class="btn btn-light rounded-pill px-4 py-2 fw-bold text-dark shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-file-earmark-zip-fill text-warning me-1"></i> Opsi Download ZIP
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-1">
-                        <li>
-                            <a class="dropdown-menu-item dropdown-item fw-semibold py-2" href="{{ route('admin.folder.downloadZip', ['id' => $folder->id, 'type' => 'all']) }}">
-                                <i class="bi bi-archive-fill text-success me-2"></i> Download Semua Berkas ZIP
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item fw-semibold py-2" href="{{ route('admin.folder.downloadZip', ['id' => $folder->id, 'type' => 'foto']) }}">
-                                <i class="bi bi-images text-danger me-2"></i> Download Semua Foto
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item fw-semibold py-2" href="{{ route('admin.folder.downloadZip', ['id' => $folder->id, 'type' => 'video']) }}">
-                                <i class="bi bi-camera-video-fill text-info me-2"></i> Download Semua Video
-                            </a>
-                        </li>
-                    </ul>
+                <div class="col-md-2">
+                    <span class="text-muted d-block text-uppercase fw-bold fs-8">PENGUNGGAH</span>
+                    <span class="fw-semibold text-dark">{{ $folder->user->name ?? $folder->uploader->name ?? '-' }}</span>
+                </div>
+                <div class="col-md-3">
+                    <span class="text-muted d-block text-uppercase fw-bold fs-8">TANGGAL UPLOAD</span>
+                    <span class="fw-semibold text-dark">{{ $folder->created_at ? $folder->created_at->format('d F Y, H:i') . ' WIB' : '-' }}</span>
+                </div>
+                <div class="col-md-4">
+                    <div class="row text-center g-2">
+                        <div class="col-4">
+                            <span class="text-muted d-block text-uppercase fw-bold fs-8">FOTO</span>
+                            <span class="fw-semibold text-dark fs-7">{{ $totalFoto ?? 0 }}</span>
+                        </div>
+                        <div class="col-4">
+                            <span class="text-muted d-block text-uppercase fw-bold fs-8">VIDEO</span>
+                            <span class="fw-semibold text-dark fs-7">{{ $totalVideo ?? 0 }}</span>
+                        </div>
+                        <div class="col-4">
+                            <span class="text-muted d-block text-uppercase fw-bold fs-8">UKURAN</span>
+                            <span class="fw-semibold text-dark fs-7">{{ $totalUkuranFormatted ?? '0 KB' }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- BAGIAN 11: STATISTIK FOLDER RINGKAS -->
-    <div class="row g-3 mb-4">
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="toska-card p-3 h-100">
-                <span class="fw-bold small text-muted d-block mb-1">TOTAL BERKAS</span>
-               <h3 class="fw-bold mb-0 text-dark">{{ $folder->files_count ?? $folder->dokumentasi->count() }}</h3>
-                <small class="text-muted">Item File</small>
+    {{-- BARIS FILTER & VIEW SWITCHER --}}
+    <div class="card card-modern p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            
+            <!-- SISI KIRI: FILTER KATEGORI -->
+            <div class="d-flex align-items-center gap-2" id="filterContainer">
+                <button class="filter-btn-custom active" data-filter="all">Semua Media</button>
+                <button class="filter-btn-custom" data-filter="foto"><i class="bi bi-image me-1"></i> Foto</button>
+                <button class="filter-btn-custom" data-filter="video"><i class="bi bi-camera-video me-1"></i> Video</button>
             </div>
-        </div>
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="toska-card p-3 h-100">
-                <span class="fw-bold small text-muted d-block mb-1">TOTAL FOTO</span>
-                <h3 class="fw-bold mb-0 text-danger">{{ $totalFoto ?? 0 }}</h3>
-                <small class="text-muted">Berkas JPG / PNG</small>
+
+            <!-- SISI KANAN: TOGGLE GRID / LIST -->
+            <div class="d-flex align-items-center gap-2">
+                <button class="view-btn-custom active" id="btnGridView" title="Tampilan Grid">
+                    <i class="bi bi-grid-3x3-gap-fill me-1"></i> Grid
+                </button>
+                <button class="view-btn-custom" id="btnListView" title="Tampilan List">
+                    <i class="bi bi-list-ul me-1"></i> List
+                </button>
             </div>
-        </div>
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="toska-card p-3 h-100">
-                <span class="fw-bold small text-muted d-block mb-1">TOTAL VIDEO</span>
-                <h3 class="fw-bold mb-0" style="color: #0284c7;">{{ $totalVideo ?? 0 }}</h3>
-                <small class="text-muted">Berkas MP4 / MOV</small>
-            </div>
-        </div>
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="toska-card p-3 h-100">
-                <span class="fw-bold small text-muted d-block mb-1">UKURAN FOLDER</span>
-                <h3 class="fw-bold mb-0" style="color: var(--toska-dark);">{{ $totalUkuranFormatted ?? '0 MB' }}</h3>
-                <small class="text-muted">Total Storage</small>
-            </div>
-        </div>
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="toska-card p-3 h-100">
-                <span class="fw-bold small text-muted d-block mb-1">UPLOAD HARI INI</span>
-                <h3 class="fw-bold mb-0 text-success">{{ $uploadHariIniCount ?? 0 }}</h3>
-                <small class="text-muted">Berkas Baru</small>
-            </div>
-        </div>
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="toska-card p-3 h-100" style="border-left: 4px solid var(--toska-primary);">
-                <span class="fw-bold small text-muted d-block mb-1">STATUS FOLDER</span>
-                <div class="mt-1">
-                    @if(($folder->status ?? '') == 'selesai')
-                        <span class="badge-toska"><i class="bi bi-check-circle-fill me-1"></i> Selesai</span>
-                    @elseif(($folder->status ?? '') == 'proses')
-                        <span class="badge-amber"><i class="bi bi-hourglass-split me-1"></i> Proses</span>
-                    @else
-                        <span class="badge-cyan"><i class="bi bi-clock me-1"></i> Pending</span>
-                    @endif
-                </div>
-            </div>
+
         </div>
     </div>
 
-    <!-- BAR FILTER & SEARCH REAL-TIME (BAGIAN 9 & 10) -->
-    <div class="toska-card p-3 mb-4">
-        <div class="row g-3 align-items-center">
-            <!-- Bagian 10: Search Bar -->
-            <div class="col-lg-5 col-md-6">
+    {{-- GALERI DOKUMENTASI MEDIA --}}
+    <div class="card card-modern p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2">
+            <!-- JUDUL HEADER KIRI -->
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-table text-success fs-5"></i>
+                <h6 class="fw-bold mb-0 text-dark fs-6">Tabel Monitoring Aktivitas</h6>
+            </div>
+
+            <!-- SEARCH BAR KANAN -->
+            <div class="search-container">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 border" style="border-radius: 10px 0 0 10px;">
-                        <i class="bi bi-search text-muted"></i>
+                    <span class="input-group-text border-end-0">
+                        <i class="bi bi-search"></i>
                     </span>
-                    <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Cari nama file, uploader, atau tipe berkas..." style="border-radius: 0 10px 10px 0;">
+                    <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Cari kegiatan atau pengunggah..." onkeyup="filterTable()" style="border-radius: 0 8px 8px 0;">
                 </div>
             </div>
+        </div>
 
-            <!-- Bagian 9: Filter Tab (Client Side / Fast Filtering) -->
-            <div class="col-lg-7 col-md-6">
-                <div class="d-flex flex-wrap gap-2 justify-content-md-end" id="filterContainer">
-                    <button class="btn btn-sm btn-success fw-bold rounded-pill px-3 py-2 filter-btn active" data-filter="all" style="background: var(--toska-dark); border: none;">
-                        Semua Media
-                    </button>
-                    <button class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3 py-2 filter-btn" data-filter="foto">
-                        <i class="bi bi-image me-1"></i> Foto
-                    </button>
-                    <button class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3 py-2 filter-btn" data-filter="video">
-                        <i class="bi bi-camera-video me-1"></i> Video
-                    </button>
+        <!-- GRID VIEW -->
+        <div class="row g-3" id="mediaGrid">
+            @forelse($files as $index =>$file)
+                @php
+                    $fileName =$file->nama_file ?? 'Berkas Media';
+                    $isImage = (strtolower($file->tipe_file ?? '') === 'foto');
+                    $mediaType =$isImage ? 'foto' : 'video';
+                    $fileUrl = route('media.file',$file->id);
+                    
+                    $bytes = (int) ($file->ukuran_file ?? 0);
+                    if ($bytes >= 1048576) {
+                        $displaySize = number_format($bytes / 1048576, 2) . ' MB';
+                    } elseif ($bytes >= 1024) {
+                        $displaySize = number_format($bytes / 1024, 2) . ' KB';
+                    } elseif ($bytes > 0) {
+                        $displaySize =$bytes . ' B';
+                    } else {
+                        $displaySize = '0 KB';
+                    }
+                @endphp
+
+                <div class="col-xl-2 col-lg-3 col-md-4 col-6 media-item" data-index="{{ $index }}" data-type="{{ $mediaType }}" data-name="{{ strtolower($fileName) }}">
+                    <div class="media-card h-100 d-flex flex-column" onclick="openDriveViewer({{ $index }})" title="{{ $fileName }}">
+                        
+                        <div class="media-thumb-container">
+                            @if($isImage)
+                                <img src="{{ $fileUrl }}" alt="{{ $fileName }}" class="media-thumb-img" loading="lazy">
+                                <span class="badge badge-media-neutral position-absolute top-0 start-0 m-2 rounded-pill px-2">Foto</span>
+                            @else
+                                <video src="{{ $fileUrl }}#t=0.5" class="media-thumb-img" preload="metadata"></video>
+                                <div class="play-overlay"><i class="bi bi-play-fill ms-1"></i></div>
+                                <span class="badge badge-media-neutral position-absolute top-0 start-0 m-2 rounded-pill px-2">Video</span>
+                            @endif
+                        </div>
+
+                        <div class="p-2 d-flex flex-column justify-content-between flex-grow-1">
+                            <h6 class="fw-semibold text-truncate mb-1 fs-7 text-dark" title="{{ $fileName }}">
+                                {{ $fileName }}
+                            </h6>
+                            <div class="text-muted fs-8 fw-medium">
+                                <i class="bi bi-hdd me-1"></i>{{ $displaySize }}
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
-            </div>
+            @empty
+                <div class="col-12 text-center py-5 text-muted">
+                    <i class="bi bi-images display-5 d-block mb-2 text-secondary"></i>
+                    <h6 class="fw-bold mb-1">Folder Ini Masih Kosong</h6>
+                    <p class="fs-7 mb-0">Belum ada foto atau video yang diunggah ke dalam folder ini.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- LIST VIEW -->
+        <div class="table-responsive d-none" id="mediaListTable">
+            <table class="table table-hover align-middle table-list-view fs-7 mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 50px;"></th>
+                        <th>Nama Berkas</th>
+                        <th>Tipe Media</th>
+                        <th>Ukuran File</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="mediaListTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top" id="paginationWrapper">
+            <span class="text-muted fs-8" id="paginationInfo">Menampilkan 0 dari 0 item</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0" id="paginationList"></ul>
+            </nav>
         </div>
     </div>
-
-    <!-- UTAMA: GRID GALERI & TIMELINE SIDEBAR -->
-    <div class="row g-4">
-        
-        <!-- BAGIAN 6: GALERI DOKUMENTASI (GRID CARD GOOGLE DRIVE STYLE) -->
-        <div class="col-lg-8">
-            <div class="toska-card p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                    <h6 class="fw-bold mb-0" style="color: #0f172a; font-size: 16px;">
-                        <i class="bi border-0 bi-grid-fill me-2" style="color: var(--toska-primary);"></i>Galeri Dokumentasi Media
-                    </h6>
-                    <small class="text-muted fw-semibold">Klik berkas untuk preview / putar</small>
-                </div>
-
-                <div class="row g-3" id="mediaGrid">
-                    @forelse($folder->dokumentasi ?? [] as $file)
-                    <div class="col-xl-4 col-md-6 media-item" data-type="{{ strtolower($file->jenis) }}" data-name="{{ strtolower($file->nama_file . ' ' . ($file->uploader->name ?? '')) }}">
-                        <div class="media-card h-100 d-flex flex-column">
-                            
-                            <!-- THUMBNAIL AREA -->
-                            <div class="media-thumb-container">
-                                @if(strtolower($file->jenis) == 'foto')
-                                    <img src="{{ Storage::url($file->path) }}" alt="{{ $file->nama_file }}" class="media-thumb-img" loading="lazy">
-                                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 fw-bold" style="font-size: 10px;">
-                                        FOTO
-                                    </span>
-                                @else
-                                    <!-- Video Thumbnail Fallback / Player Indicator -->
-                                    <video src="{{ Storage::url($file->path) }}#t=0.5" class="media-thumb-img" preload="metadata"></video>
-                                    <div class="play-overlay">
-                                        <i class="bi bi-play-fill ms-1"></i>
-                                    </div>
-                                    <span class="badge bg-info position-absolute top-0 start-0 m-2 fw-bold" style="font-size: 10px;">
-                                        VIDEO
-                                    </span>
-                                @endif
-                            </div>
-
-                            <!-- CARD INFO -->
-                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
-                                <div class="mb-2">
-                                    <h6 class="fw-bold text-truncate mb-1" style="font-size: 13px; color: #0f172a;" title="{{ $file->nama_file }}">
-                                        {{ $file->nama_file }}
-                                    </h6>
-                                    <div class="d-flex justify-content-between align-items-center text-muted small" style="font-size: 11px;">
-                                        <span><i class="bi bi-hdd me-1"></i>{{ $file->ukuran_formatted ?? '0 MB' }}</span>
-                                        <span><i class="bi bi-person me-1"></i>{{ $file->uploader->name ?? 'Petugas' }}</span>
-                                    </div>
-                                </div>
-
-                                <!-- ACTION BUTTONS -->
-                                <div class="d-flex gap-2 mt-2 pt-2 border-top">
-                                    <button type="button" class="btn btn-sm btn-light border w-100 fw-bold rounded-pill" 
-                                            onclick="openPreviewModal('{{ Storage::url($file->path) }}', '{{ $file->nama_file }}', '{{ strtolower($file->jenis) }}', '{{ $file->ukuran_formatted ?? '-' }}', '{{ $file->uploader->name ?? '-' }}')" style="font-size: 12px;">
-                                        <i class="bi bi-eye text-primary me-1"></i> Preview
-                                    </button>
-                                    <a href="{{ Storage::url($file->path) }}" download="{{ $file->nama_file }}" class="btn btn-sm btn-light border fw-bold rounded-pill px-3" style="font-size: 12px;" title="Download Berkas">
-                                        <i class="bi bi-download text-success"></i>
-                                    </a>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                    @empty
-                    <div class="col-12 text-center py-5 text-muted">
-                        <i class="bi bi-images fs-1 d-block mb-2 text-secondary"></i>
-                        <h6 class="fw-bold mb-1">Folder Ini Masih Kosong</h6>
-                        <p class="small mb-0">Belum ada foto atau video yang diunggah ke dalam folder ini.</p>
-                    </div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
-        <!-- SIDEBAR: INFORMASI FOLDER & TIMELINE AKTIVITAS (BAGIAN 12) -->
-        <div class="col-lg-4">
-            <div class="d-flex flex-column gap-4">
-
-                <!-- INFORMASI DETIL FOLDER -->
-                <div class="toska-card p-4">
-                    <h6 class="fw-bold mb-3 pb-2 border-bottom" style="color: #0f172a; font-size: 15px;">
-                        <i class="bi bi-info-circle-fill me-2" style="color: var(--toska-primary);"></i>Detail Direktori
-                    </h6>
-                    <div class="d-flex flex-column gap-2" style="font-size: 13px;">
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted">Dibuat Oleh:</span>
-                            <strong class="text-dark">{{ $folder->user->name ?? 'Sistem' }}</strong>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted">Tanggal Buat:</span>
-                            <strong class="text-dark">{{ $folder->created_at ? $folder->created_at->format('d M Y, H:i') : '-' }}</strong>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted">Terakhir Diupdate:</span>
-                            <strong class="text-dark">{{ $folder->updated_at ? $folder->updated_at->diffForHumans() : '-' }}</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BAGIAN 12: TIMELINE AKTIVITAS -->
-                <div class="toska-card p-4">
-                    <h6 class="fw-bold mb-3 pb-2 border-bottom" style="color: #0f172a; font-size: 15px;">
-                        <i class="bi bi-clock-history me-2 text-warning"></i>Timeline Aktivitas Folder
-                    </h6>
-
-                    <div class="timeline-container mt-3">
-                        @forelse($timelines ?? [] as $act)
-                        <div class="timeline-item">
-                            <div class="fw-bold text-dark" style="font-size: 13px;">{{ $act->deskripsi }}</div>
-                            <div class="d-flex justify-content-between align-items-center mt-1" style="font-size: 11px;">
-                                <span class="text-muted"><i class="bi bi-person me-1"></i>{{ $act->user->name ?? 'Petugas' }}</span>
-                                <span class="badge bg-light text-dark border">{{ $act->created_at->format('H:i') }} WIB</span>
-                            </div>
-                        </div>
-                        @empty
-                        <div class="text-center py-3 text-muted small">
-                            <i class="bi bi-calendar-x d-block fs-4 mb-1"></i>
-                            Belum ada rekam aktivitas terbaru.
-                        </div>
-                        @endforelse
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-
-    <!-- 6. FOOTER -->
-    <footer class="mt-5 pt-3 border-top text-center small" style="color: #64748b;">
-        <div class="d-flex justify-content-between align-items-center flex-column flex-sm-row">
-            <div>
-                <strong style="color: var(--toska-dark);">SIPEDOK</strong> — Sistem Informasi Pengelolaan Dokumentasi
-            </div>
-            <div class="mt-2 mt-sm-0">
-                &copy; {{ date('Y') }} <strong>Dinas Komunikasi dan Informatika Kabupaten Pringsewu</strong>
-            </div>
-        </div>
-    </footer>
 
 </div>
 
-<!-- BAGIAN 7: MODAL PREVIEW FULLSCREEN (FOTO & VIDEO) -->
-<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-0 pb-0">
+<!-- MODAL PREVIEW FULLSCREEN -->
+<div class="modal fade" id="driveViewerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-custom">
+        <div class="modal-content text-white">
+            
+            <div class="viewer-header-custom">
                 <div>
-                    <h6 class="modal-title fw-bold text-dark" id="modalFileName">Preview Berkas</h6>
-                    <small class="text-muted" id="modalMetaInfo">-</small>
+                    <h6 class="fw-bold text-white mb-0" id="viewerFileName">Nama Berkas</h6>
+                    <small class="text-white-50 fs-8" id="viewerMetaInfo">-</small>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="d-flex align-items-center gap-2">
+                    <a id="downloadBtn" href="#" download class="btn-icon-circle" title="Unduh File">
+                        <i class="bi bi-download"></i>
+                    </a>
+                    <button type="button" class="btn-icon-circle border-0" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
             </div>
-            <div class="modal-body text-center p-4">
-                <!-- Container Gambar -->
-                <div id="photoPreviewContainer" class="d-none">
-                    <img id="modalImage" src="" class="img-fluid rounded-3 shadow-sm max-vh-75" style="max-height: 500px; object-fit: contain;">
+
+            <div class="modal-body text-center p-0 d-flex align-items-center justify-content-center position-relative" style="background: #090d16; height: calc(100vh - 65px);">
+                <button class="nav-drive-btn nav-drive-prev" onclick="prevMedia()">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <div class="p-4 w-100 h-100 d-flex align-items-center justify-content-center">
+                    <div id="photoViewerContainer" class="d-none w-100 h-100 d-flex align-items-center justify-content-center">
+                        <img id="viewerImage" src="" class="img-fluid rounded-2" style="max-height: 85vh; max-width: 90vw; object-fit: contain;">
+                    </div>
+
+                    <div id="videoViewerContainer" class="d-none w-100 h-100 d-flex align-items-center justify-content-center">
+                        <video id="viewerVideo" controls class="rounded-2" style="max-height: 85vh; max-width: 90vw;">
+                            <source src="" id="viewerVideoSource" type="video/mp4">
+                        </video>
+                    </div>
                 </div>
 
-                <!-- Container Video -->
-                <div id="videoPreviewContainer" class="d-none">
-                    <video id="modalVideo" controls class="w-100 rounded-3 shadow-sm" style="max-height: 500px;">
-                        <source src="" id="modalVideoSource" type="video/mp4">
-                        Browser Anda tidak mendukung pemutar video.
-                    </video>
-                </div>
+                <button class="nav-drive-btn nav-drive-next" onclick="nextMedia()">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
             </div>
-            <div class="modal-footer border-0 pt-0 d-flex justify-content-between">
-                <span class="badge-toska" id="modalFileTypeBadge">TIPE MEDIA</span>
-                <a href="#" id="modalDownloadBtn" download class="btn btn-success fw-bold rounded-pill px-4" style="background: var(--toska-dark); border: none;">
-                    <i class="bi bi-download me-1"></i> Download Berkas Ini
-                </a>
-            </div>
+
         </div>
     </div>
 </div>
+
 @endsection
 
 @push('scripts')
 <script>
-    // 1. MODAL PREVIEW HANDLER (BAGIAN 7)
-    const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
-    const photoContainer = document.getElementById('photoPreviewContainer');
-    const videoContainer = document.getElementById('videoPreviewContainer');
-    const modalImage = document.getElementById('modalImage');
-    const modalVideo = document.getElementById('modalVideo');
-    const modalVideoSource = document.getElementById('modalVideoSource');
-    const modalFileName = document.getElementById('modalFileName');
-    const modalMetaInfo = document.getElementById('modalMetaInfo');
-    const modalFileTypeBadge = document.getElementById('modalFileTypeBadge');
-    const modalDownloadBtn = document.getElementById('modalDownloadBtn');
-
-    function openPreviewModal(url, fileName, type, size, uploader) {
-        modalFileName.textContent = fileName;
-        modalMetaInfo.textContent = `Ukuran: ${size} | Unggah oleh: ${uploader}`;
-        modalDownloadBtn.href = url;
-        modalDownloadBtn.setAttribute('download', fileName);
-
-        if (type === 'foto') {
-            modalFileTypeBadge.textContent = 'FOTO / GAMBAR';
-            photoContainer.classList.remove('d-none');
-            videoContainer.classList.add('d-none');
-            modalImage.src = url;
-            modalVideo.pause();
-        } else {
-            modalFileTypeBadge.textContent = 'VIDEO DOKUMENTASI';
-            videoContainer.classList.remove('d-none');
-            photoContainer.classList.add('d-none');
-            modalVideoSource.src = url;
-            modalVideo.load();
+    const rawFiles = @json($files);
+    
+    const mediaList = rawFiles.map((file, index) => {
+        const fileName = file.nama_file || 'Berkas Media';
+        const isImage = ((file.tipe_file || '').toLowerCase() === 'foto');
+        const bytes = parseInt(file.ukuran_file || 0);
+        
+        let displaySize = '0 KB';
+        if (bytes >= 1048576) {
+            displaySize = (bytes / 1048576).toFixed(2) + ' MB';
+        } else if (bytes >= 1024) {
+            displaySize = (bytes / 1024).toFixed(2) + ' KB';
+        } else if (bytes > 0) {
+            displaySize = bytes + ' B';
         }
 
-        previewModal.show();
-    }
-
-    // Stop Video saat Modal Ditutup
-    document.getElementById('previewModal').addEventListener('hidden.bs.modal', function () {
-        modalVideo.pause();
+        return {
+            id: file.id || index,
+            index: index,
+            url: "/media/file/" + file.id,
+            fileName: fileName,
+            type: isImage ? 'foto' : 'video',
+            size: displaySize
+        };
     });
 
-    // 2. SEARCH & FILTER CLIENT-SIDE (BAGIAN 9 & 10)
-    const searchInput = document.getElementById('searchInput');
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const mediaItems = document.querySelectorAll('.media-item');
-
+    let currentIndex = 0;
+    let currentPage = 1;
+    const itemsPerPage = 12;
+    let viewMode = 'grid';
     let currentFilter = 'all';
     let currentSearch = '';
 
-    function filterMedia() {
-        mediaItems.forEach(item => {
-            const itemType = item.getAttribute('data-type');
-            const itemName = item.getAttribute('data-name');
+    const driveModal = new bootstrap.Modal(document.getElementById('driveViewerModal'));
+    const viewerImage = document.getElementById('viewerImage');
+    const viewerVideo = document.getElementById('viewerVideo');
+    const viewerVideoSource = document.getElementById('viewerVideoSource');
+    const photoContainer = document.getElementById('photoViewerContainer');
+    const videoContainer = document.getElementById('videoViewerContainer');
+    const viewerFileName = document.getElementById('viewerFileName');
+    const viewerMetaInfo = document.getElementById('viewerMetaInfo');
+    const downloadBtn = document.getElementById('downloadBtn');
 
-            const matchesFilter = (currentFilter === 'all') || (itemType === currentFilter);
-            const matchesSearch = itemName.includes(currentSearch);
+    function filterTable() {
+        const input = document.getElementById('searchInput');
+        currentSearch = input.value.toLowerCase().trim();
+        currentPage = 1;
+        renderMedia();
+    }
 
-            if (matchesFilter && matchesSearch) {
-                item.style.display = 'block';
-            } else {
-                item.style.display = 'none';
-            }
+    function getFilteredMedia() {
+        return mediaList.filter(item => {
+            const matchesFilter = (currentFilter === 'all') || (item.type === currentFilter);
+            const matchesSearch = item.fileName.toLowerCase().includes(currentSearch);
+            return matchesFilter && matchesSearch;
         });
     }
 
-    // Search Input Event
-    searchInput.addEventListener('input', function(e) {
-        currentSearch = e.target.value.toLowerCase().trim();
-        filterMedia();
+    function renderMedia() {
+        const filtered = getFilteredMedia();
+        const totalItems = filtered.length;
+        const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * itemsPerPage;
+        const endIdx = startIdx + itemsPerPage;
+        const paginatedItems = filtered.slice(startIdx, endIdx);
+
+        if (viewMode === 'grid') {
+            document.getElementById('mediaGrid').classList.remove('d-none');
+            document.getElementById('mediaListTable').classList.add('d-none');
+
+            document.querySelectorAll('.media-item').forEach(item => {
+                const itemIdx = parseInt(item.getAttribute('data-index'));
+                const isVisible = paginatedItems.some(p => p.index === itemIdx);
+                item.style.display = isVisible ? 'block' : 'none';
+            });
+        } else {
+            document.getElementById('mediaGrid').classList.add('d-none');
+            document.getElementById('mediaListTable').classList.remove('d-none');
+
+            const tbody = document.getElementById('mediaListTableBody');
+            tbody.innerHTML = '';
+
+            if (paginatedItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">Tidak ada data ditemukan.</td></tr>`;
+            } else {
+                paginatedItems.forEach((item, idx) => {
+                    const row = document.createElement('tr');
+                    row.onclick = () => openDriveViewer(item.index);
+                    
+                    // PENYESUAIAN TIPE MEDIA MENJADI TEKS NETRAL (TANPA BUTTON BIRU)
+                    const tipeMediaFormatted = item.type === 'foto' 
+                        ? '<span class="text-secondary fw-medium"><i class="bi bi-image me-1 text-muted"></i> Foto</span>' 
+                        : '<span class="text-secondary fw-medium"><i class="bi bi-camera-video me-1 text-muted"></i> Video</span>';
+
+                    row.innerHTML = `
+                        <td>${startIdx + idx + 1}</td>
+                        <td class="fw-semibold text-dark">${item.fileName}</td>
+                        <td>${tipeMediaFormatted}</td>
+                        <td class="text-muted">${item.size}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-light border" title="Lihat"><i class="bi bi-eye"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        renderPagination(totalItems, totalPages, startIdx, endIdx);
+    }
+
+    function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+        const infoEl = document.getElementById('paginationInfo');
+        const listEl = document.getElementById('paginationList');
+
+        const displayEnd = Math.min(endIdx, totalItems);
+        const displayStart = totalItems === 0 ? 0 : startIdx + 1;
+        infoEl.textContent = `Menampilkan ${displayStart} - ${displayEnd} dari ${totalItems} item`;
+
+        listEl.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        listEl.innerHTML += `
+            <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage - 1}); return false;">&laquo;</a>
+            </li>
+        `;
+
+        for (let i = 1; i <= totalPages; i++) {
+            listEl.innerHTML += `
+                <li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${i}); return false;">${i}</a>
+                </li>
+            `;
+        }
+
+        listEl.innerHTML += `
+            <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage + 1}); return false;">&raquo;</a>
+            </li>
+        `;
+    }
+
+    function changePage(page) {
+        currentPage = page;
+        renderMedia();
+    }
+
+    function openDriveViewer(index) {
+        if (mediaList.length === 0) return;
+        currentIndex = index;
+        updateViewerContent();
+        driveModal.show();
+    }
+
+    function updateViewerContent() {
+        const item = mediaList[currentIndex];
+        viewerFileName.textContent = item.fileName;
+        viewerMetaInfo.textContent = `Item ${currentIndex + 1} dari ${mediaList.length} | Ukuran: ${item.size}`;
+        downloadBtn.href = item.url;
+
+        if (item.type === 'foto') {
+            photoContainer.classList.remove('d-none');
+            videoContainer.classList.add('d-none');
+            viewerImage.src = item.url;
+            viewerVideo.pause();
+        } else {
+            videoContainer.classList.remove('d-none');
+            photoContainer.classList.add('d-none');
+            viewerVideoSource.src = item.url;
+            viewerVideo.load();
+        }
+    }
+
+    function nextMedia() {
+        if (mediaList.length === 0) return;
+        currentIndex = (currentIndex + 1) % mediaList.length;
+        updateViewerContent();
+    }
+
+    function prevMedia() {
+        if (mediaList.length === 0) return;
+        currentIndex = (currentIndex - 1 + mediaList.length) % mediaList.length;
+        updateViewerContent();
+    }
+
+    document.getElementById('btnGridView').addEventListener('click', function() {
+        this.classList.add('active');
+        document.getElementById('btnListView').classList.remove('active');
+        viewMode = 'grid';
+        renderMedia();
     });
 
-    // Filter Buttons Event
-    filterBtns.forEach(btn => {
+    document.getElementById('btnListView').addEventListener('click', function() {
+        this.classList.add('active');
+        document.getElementById('btnGridView').classList.remove('active');
+        viewMode = 'list';
+        renderMedia();
+    });
+
+    document.querySelectorAll('.filter-btn-custom').forEach(btn => {
         btn.addEventListener('click', function() {
-            filterBtns.forEach(b => {
-                b.classList.remove('active', 'btn-success');
-                b.classList.add('btn-outline-danger', 'btn-outline-primary');
-                b.style.background = 'transparent';
-            });
-
-            this.classList.add('active', 'btn-success');
-            this.style.background = 'var(--toska-dark)';
-
+            document.querySelectorAll('.filter-btn-custom').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
             currentFilter = this.getAttribute('data-filter');
-            filterMedia();
+            currentPage = 1;
+            renderMedia();
         });
     });
+
+    document.addEventListener('keydown', function(e) {
+        const modalEl = document.getElementById('driveViewerModal');
+        if (modalEl && modalEl.classList.contains('show')) {
+            if (e.key === 'ArrowRight') nextMedia();
+            else if (e.key === 'ArrowLeft') prevMedia();
+        }
+    });
+
+    document.getElementById('driveViewerModal').addEventListener('hidden.bs.modal', function () {
+        viewerVideo.pause();
+    });
+
+    renderMedia();
 </script>
 @endpush

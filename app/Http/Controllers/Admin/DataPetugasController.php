@@ -10,11 +10,14 @@ use Illuminate\Support\Facades\Hash;
 class DataPetugasController extends Controller
 {
     /**
-     * Menampilkan daftar seluruh petugas/user.
+     * Menampilkan daftar seluruh petugas/user dengan pagination.
      */
     public function index()
     {
-        $petugas = User::all();
+        $petugas = User::where('role', '!=', 'admin')
+            ->latest()
+            ->paginate(10);
+
         return view('admin.datapetugas.index', compact('petugas'));
     }
 
@@ -32,17 +35,21 @@ class DataPetugasController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama'     => 'required|string|max:255',
-            'username' => 'required|string|max:100|unique:users,email',
-            'password' => 'required|min:6',
-            'role'     => 'required|in:admin,petugas,pimpinan,editor',
-            'no_hp'    => 'nullable|string|max:20',
+            'nama'      => 'required|string|max:255',
+            'username'  => 'required|string|max:100',
+            'password'  => 'required|min:6',
+            'role'      => 'required|in:admin,petugas,pimpinan,editor',
+            'is_active' => 'required|in:0,1',
+            'no_hp'     => 'nullable|string|max:20',
         ]);
 
-        // Jika input username diketik tanpa @sipedok.com, otomatis ditambahkan
         $email = str_contains($request->username, '@') 
             ? $request->username 
             : strtolower($request->username) . '@sipedok.com';
+
+        if (User::where('email', $email)->exists()) {
+            return back()->withInput()->withErrors(['username' => 'Username/Email ini sudah digunakan pengguna lain.']);
+        }
 
         User::create([
             'name'      => $request->nama,
@@ -50,7 +57,7 @@ class DataPetugasController extends Controller
             'password'  => Hash::make($request->password),
             'role'      => $request->role,
             'no_hp'     => $request->no_hp,
-            'is_active' => 1,
+            'is_active' => (int) $request->is_active,
         ]);
 
         return redirect()
@@ -64,6 +71,11 @@ class DataPetugasController extends Controller
     public function edit($id)
     {
         $petugas = User::findOrFail($id);
+        
+        // Memetakan field database agar sesuai dengan nama input Blade
+        $petugas->nama = $petugas->name;
+        $petugas->username = str_replace('@sipedok.com', '', $petugas->email);
+
         return view('admin.datapetugas.edit', compact('petugas'));
     }
 
@@ -75,23 +87,31 @@ class DataPetugasController extends Controller
         $user = User::findOrFail($id);
 
         $request->validate([
-            'nama'  => 'required|string|max:255',
-            'role'  => 'required|in:admin,petugas,pimpinan,editor',
-            'no_hp' => 'nullable|string|max:20',
+            'nama'      => 'required|string|max:255',
+            'username'  => 'required|string|max:100',
+            'role'      => 'required|in:admin,petugas,pimpinan,editor',
+            'is_active' => 'required|in:0,1',
+            'no_hp'     => 'nullable|string|max:20',
+            'password'  => 'nullable|min:6',
         ]);
 
-        $dataUpdate = [
-            'name'  => $request->nama,
-            'role'  => $request->role,
-            'no_hp' => $request->no_hp,
-        ];
+        $email = str_contains($request->username, '@') 
+            ? $request->username 
+            : strtolower($request->username) . '@sipedok.com';
 
-        if ($request->filled('username')) {
-            $email = str_contains($request->username, '@') 
-                ? $request->username 
-                : strtolower($request->username) . '@sipedok.com';
-            $dataUpdate['email'] = $email;
+        // Cek jika username dipakai user lain
+        $emailExist = User::where('email', $email)->where('id', '!=', $id)->exists();
+        if ($emailExist) {
+            return back()->withInput()->withErrors(['username' => 'Username ini sudah dipakai petugas lain.']);
         }
+
+        $dataUpdate = [
+            'name'      => $request->nama,
+            'email'     => $email,
+            'role'      => $request->role,
+            'no_hp'     => $request->no_hp,
+            'is_active' => (int) $request->is_active,
+        ];
 
         if ($request->filled('password')) {
             $dataUpdate['password'] = Hash::make($request->password);
@@ -104,31 +124,6 @@ class DataPetugasController extends Controller
             ->with('success', 'Data petugas berhasil diperbarui.');
     }
 
-    /**
-     * Mengaktifkan akun petugas.
-     */
-    public function aktifkan($id)
-    {
-        $user = User::findOrFail($id);
-        $user->update(['is_active' => 1]);
-
-        return redirect()->back()->with('success', 'Akun ' . $user->name . ' berhasil diaktifkan.');
-    }
-
-    /**
-     * Menonaktifkan akun petugas.
-     */
-    public function nonaktifkan($id)
-    {
-        $user = User::findOrFail($id);
-        $user->update(['is_active' => 0]);
-
-        return redirect()->back()->with('success', 'Akun ' . $user->name . ' berhasil dinonaktifkan.');
-    }
-
-    /**
-     * Menghapus data petugas dari database.
-     */
     public function destroy($id)
     {
         $user = User::findOrFail($id);

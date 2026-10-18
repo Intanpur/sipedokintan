@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Dokumentasi extends Model
 {
-    use HasFactory;
+    use HasFactory; // <-- Hapus SoftDeletes di sini
 
     protected $table = 'dokumentasi';
+
+    protected $touches = ['folder'];
 
     protected $fillable = [
         'folder_id',
@@ -41,31 +43,26 @@ class Dokumentasi extends Model
     |--------------------------------------------------------------------------
     */
 
-    // Folder tempat file berada
     public function folder()
     {
         return $this->belongsTo(FolderDokumentasi::class, 'folder_id');
     }
 
-    // User yang mengunggah file
     public function uploader()
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
-    // Pimpinan yang memilih file
     public function selectedBy()
     {
         return $this->belongsTo(User::class, 'selected_by');
     }
 
-    // Editor yang mengedit file
     public function editor()
     {
         return $this->belongsTo(User::class, 'editor_id');
     }
 
-    // Pimpinan yang menyetujui hasil final
     public function approvedBy()
     {
         return $this->belongsTo(User::class, 'approved_by');
@@ -77,7 +74,6 @@ class Dokumentasi extends Model
     |--------------------------------------------------------------------------
     */
 
-    // Format ukuran file (contoh: 2.5 MB, 10 KB)
     public function getSizeFormattedAttribute()
     {
         $bytes = $this->ukuran_file;
@@ -97,7 +93,6 @@ class Dokumentasi extends Model
         return $bytes . ' B';
     }
 
-    // Icon berdasarkan tipe file
     public function getIconAttribute()
     {
         return strtolower($this->tipe_file) == 'video'
@@ -105,12 +100,10 @@ class Dokumentasi extends Model
             : 'bi-image-fill';
     }
 
-    // Warna badge berdasarkan tipe file
     public function getBadgeColorAttribute()
     {
         return strtolower($this->tipe_file) == 'video'
             ? 'primary'
             : 'success';
     }
-    
 }

@@ -1,67 +1,70 @@
+
 @extends('layouts.app')
 
 @section('title', 'Data Petugas - SIPEDOK')
 
 @section('content')
+
 <div class="container-fluid p-0 space-y-4">
 
-    <!-- Judul Halaman Bergaya Modern & Berwarna -->
-    <div class="d-flex align-items-center justify-content-between mb-3">
-        <div>
-            <h3 class="fw-extrabold mb-1 tracking-tight" style="color: #0f766e; font-size: 1.65rem; font-weight: 800;">
-                <i class="bi bi-people-fill me-2 text-teal-600"></i>Data Petugas & Pengguna
-            </h3>
-            <p class="text-muted small mb-0">Kelola akun, status pengaktifan, dan hak akses petugas SIPEDOK</p>
-        </div>
-    </div>
-
-    <!-- Alert Success -->
+    {{-- Alert Success --}}
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-md rounded-4 mb-4 p-3 d-flex align-items-center justify-content-between" role="alert" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); color: #065f46; border-left: 5px solid #10b981 !important;">
+        <div id="autoDismissAlertSuccess"
+             class="alert alert-success border-0 shadow-md rounded-4 mb-4 p-3 d-flex align-items-center justify-content-between"
+             role="alert"
+             style="background:#ecfdf5;color:#065f46;border-left:5px solid #10b981!important;transition:opacity .5s ease-out;">
             <div class="d-flex align-items-center gap-3">
-                <div class="rounded-circle text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background-color: #10b981;">
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center shadow-sm"
+                     style="width:38px;height:38px;background-color:#10b981;">
                     <i class="bi bi-check-lg fs-5"></i>
                 </div>
                 <div>
-                    <strong class="d-block fw-bold" style="color: #064e3b;">Berhasil!</strong>
-                    <span class="small" style="color: #047857;">{{ session('success') }}</span>
+                    <strong class="d-block fw-bold" style="color:#064e3b;">Berhasil!</strong>
+                    <span class="small" style="color:#047857;">{{ session('success') }}</span>
                 </div>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
-    <!-- Alert Error -->
+    {{-- Alert Error --}}
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-md rounded-4 mb-4 p-3 d-flex align-items-center justify-content-between" role="alert" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); color: #991b1b; border-left: 5px solid #ef4444 !important;">
+        <div id="autoDismissAlertError"
+             class="alert alert-danger border-0 shadow-md rounded-4 mb-4 p-3 d-flex align-items-center justify-content-between"
+             role="alert"
+             style="background:#fef2f2;color:#991b1b;border-left:5px solid #ef4444!important;transition:opacity .5s ease-out;">
             <div class="d-flex align-items-center gap-3">
-                <div class="rounded-circle text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background-color: #ef4444;">
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center shadow-sm"
+                     style="width:38px;height:38px;background-color:#ef4444;">
                     <i class="bi bi-exclamation-triangle-fill fs-5"></i>
                 </div>
                 <div>
-                    <strong class="d-block fw-bold" style="color: #7f1d1d;">Perhatian!</strong>
-                    <span class="small" style="color: #991b1b;">{{ session('error') }}</span>
+                    <strong class="d-block fw-bold" style="color:#7f1d1d;">Perhatian!</strong>
+                    <span class="small" style="color:#991b1b;">{{ session('error') }}</span>
                 </div>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
-    <!-- Hero Banner -->
-    <div class="card border-0 shadow-md rounded-4 overflow-hidden mb-4" style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 40%, #059669 100%);">
-        <div class="card-body p-4 p-md-5 text-white">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+    {{-- Hero Banner --}}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4"
+         style="background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);">
+        <div class="card-body p-4 text-white">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div>
-                    <h2 class="fw-black mb-2 tracking-tight text-white display-6" style="font-weight: 800;">Kelola Data Petugas SIPEDOK</h2>
-                    <p class="opacity-90 small mb-0" style="font-size: 0.95rem; line-height: 1.5; color: #ecfdf5; max-width: 650px;">
-                        Kelola data pengguna, kredensial autentikasi, status aktif akun, serta penugasan peran (*role*) untuk seluruh staf peliputan dokumen secara terpusat.
+                    <h2 class="fw-bold mb-1 tracking-tight text-white" style="font-size:1.5rem;">
+                        Kelola Data Petugas SIPEDOK
+                    </h2>
+                    <p class="opacity-90 small mb-0"
+                       style="font-size:.85rem;color:#e6fffa;max-width:650px;">
+                        Kelola data pengguna, hak akses, serta status aktif akun operasional staf peliputan secara terpusat.
                     </p>
                 </div>
+
                 <div class="flex-shrink-0">
-                    <a href="{{ route('admin.datapetugas.create') }}" class="btn btn-light text-teal-900 fw-bold px-4 py-3 rounded-3 shadow-lg hover-scale transition-all d-inline-flex align-items-center gap-2 text-decoration-none" style="background: #ffffff; color: #0f766e; border: none; font-size: 0.95rem;">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background-color: #ccfbf1; color: #0f766e;">
-                            <i class="bi bi-plus-lg fw-bold"></i>
-                        </div>
+                    <a href="{{ route('admin.datapetugas.create') }}"
+                       class="btn btn-light fw-bold px-3 py-2 rounded-3 shadow-sm hover-scale transition-all d-inline-flex align-items-center gap-2 text-decoration-none"
+                       style="background:#fff;color:#0d9488;border:none;font-size:.875rem;">
+                        <i class="bi bi-plus-lg fw-bold"></i>
                         <span>Tambah Petugas Baru</span>
                     </a>
                 </div>
@@ -69,79 +72,131 @@
         </div>
     </div>
 
-    <!-- Stat Cards -->
+    @php
+        // Mengecualikan admin dari daftar petugas.
+        // Jika menggunakan paginator, koleksi asli tidak diubah.
+        $filteredPetugas = is_a($petugas, \Illuminate\Pagination\AbstractPaginator::class)
+            ? $petugas->getCollection()->filter(
+                fn($p) => strtolower($p->role ?? '') !== 'admin'
+            )
+            : collect($petugas)->filter(
+                fn($p) => strtolower($p->role ?? '') !== 'admin'
+            );
+    @endphp
+
+    {{-- Stat Cards --}}
     <div class="row g-3 mb-4">
-        <!-- Card Total -->
+
+        {{-- Total User --}}
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center gap-3 hover-card transition-all" style="border-left: 5px solid #0d9488 !important;">
-                <div class="rounded-3 p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%); color: #0f766e;">
-                    <i class="bi bi-people-fill fs-3"></i>
-                </div>
-                <div>
-                    <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1" style="font-size: 0.75rem;">Total Akun</span>
-                    <span class="fs-3 fw-extrabold text-dark">{{ count($petugas) }}</span>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 hover-card transition-all h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1"
+                              style="font-size:.7rem;">TOTAL USER</span>
+                        <h3 class="fs-3 fw-extrabold text-dark mb-0">
+                            {{ $filteredPetugas->count() }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width:40px;height:40px;background-color:#ccfbf1;color:#0d9488;">
+                        <i class="bi bi-people-fill fs-5"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <!-- Card Admin -->
+
+        {{-- Pimpinan --}}
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center gap-3 hover-card transition-all" style="border-left: 5px solid #7c3aed !important;">
-                <div class="rounded-3 p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); color: #6b21a8;">
-                    <i class="bi bi-shield-lock-fill fs-3"></i>
-                </div>
-                <div>
-                    <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1" style="font-size: 0.75rem;">Administrator</span>
-                    <span class="fs-3 fw-extrabold text-dark">{{ $petugas->filter(fn($p) => strtolower($p->role ?? '') === 'admin')->count() }}</span>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 hover-card transition-all h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1"
+                              style="font-size:.7rem;">PIMPINAN</span>
+                        <h3 class="fs-3 fw-extrabold text-dark mb-0">
+                            {{ $filteredPetugas->filter(fn($p) => strtolower($p->role ?? '') === 'pimpinan')->count() }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width:40px;height:40px;background-color:#f0fdf4;color:#0f766e;">
+                        <i class="bi bi-star-fill fs-5"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <!-- Card Pimpinan -->
+
+        {{-- Editor --}}
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center gap-3 hover-card transition-all" style="border-left: 5px solid #d97706 !important;">
-                <div class="rounded-3 p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e;">
-                    <i class="bi bi-star-fill fs-3"></i>
-                </div>
-                <div>
-                    <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1" style="font-size: 0.75rem;">Pimpinan</span>
-                    <span class="fs-3 fw-extrabold text-dark">{{ $petugas->filter(fn($p) => strtolower($p->role ?? '') === 'pimpinan')->count() }}</span>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 hover-card transition-all h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1"
+                              style="font-size:.7rem;">EDITOR</span>
+                        <h3 class="fs-3 fw-extrabold text-dark mb-0">
+                            {{ $filteredPetugas->filter(fn($p) => strtolower($p->role ?? '') === 'editor')->count() }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width:40px;height:40px;background-color:#fef3c7;color:#d97706;">
+                        <i class="bi bi-pencil-square fs-5"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <!-- Card Petugas/Staff -->
+
+        {{-- Petugas / Staff --}}
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center gap-3 hover-card transition-all" style="border-left: 5px solid #0284c7 !important;">
-                <div class="rounded-3 p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #0369a1;">
-                    <i class="bi bi-person-badge-fill fs-3"></i>
-                </div>
-                <div>
-                    <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1" style="font-size: 0.75rem;">Petugas / Staff</span>
-                    <span class="fs-3 fw-extrabold text-dark">{{ $petugas->filter(fn($p) => strtolower($p->role ?? 'petugas') === 'petugas')->count() }}</span>
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 hover-card transition-all h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-xs text-muted fw-bold text-uppercase tracking-wider d-block mb-1"
+                              style="font-size:.7rem;">PETUGAS / STAFF</span>
+                        <h3 class="fs-3 fw-extrabold text-dark mb-0">
+                            {{ $filteredPetugas->filter(fn($p) => strtolower($p->role ?? 'petugas') === 'petugas')->count() }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width:40px;height:40px;background-color:#e0f2fe;color:#0284c7;">
+                        <i class="bi bi-person-badge-fill fs-5"></i>
+                    </div>
                 </div>
             </div>
         </div>
+
     </div>
 
-    <!-- Table Container -->
-    <div class="card border-0 shadow-md rounded-4 overflow-hidden bg-white">
-        
-        <!-- Filter Header -->
-        <div class="card-header py-3 px-4 border-bottom" style="background: linear-gradient(135deg, #f0fdf4 0%, #e6fffa 100%); border-color: #ccfbf1 !important;">
+    {{-- Table Container --}}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+
+        {{-- Filter Header --}}
+        <div class="card-header py-3 px-4 border-bottom bg-white"
+             style="border-color:#f1f5f9!important;">
             <div class="row align-items-center g-3">
                 <div class="col-12 col-md-6">
-                    <div class="input-group rounded-3 overflow-hidden border shadow-sm bg-white" style="border-color: #99f6e4 !important;">
-                        <span class="input-group-text bg-white border-0 ps-3" style="color: #0d9488;">
+                    <div class="input-group rounded-3 overflow-hidden border shadow-sm bg-white">
+                        <span class="input-group-text bg-white border-0 ps-3" style="color:#0d9488;">
                             <i class="bi bi-search"></i>
                         </span>
-                        <input type="text" id="searchInput" class="form-control border-0 bg-white py-2 text-dark shadow-none" placeholder="Cari nama atau username..." aria-label="Cari nama atau username" onkeyup="filterTable()">
-                        <button class="btn btn-white border-0 text-muted px-3" type="button" onclick="resetSearch()" title="Bersihkan Pencarian">
+                        <input type="text"
+                               id="searchInput"
+                               class="form-control border-0 bg-white py-2 text-dark shadow-none"
+                               placeholder="Cari nama petugas atau email..."
+                               onkeyup="filterTable()">
+                        <button class="btn btn-white border-0 text-muted px-3"
+                                type="button"
+                                onclick="resetSearch()"
+                                title="Bersihkan Pencarian">
                             <i class="bi bi-x-lg"></i>
                         </button>
                     </div>
                 </div>
+
                 <div class="col-12 col-md-6 d-flex justify-content-md-end gap-2">
-                    <select id="roleFilter" class="form-select rounded-3 shadow-sm py-2 px-3 font-semibold w-auto" style="min-width: 170px;" onchange="filterTable()">
+                    <select id="roleFilter"
+                            class="form-select rounded-3 shadow-sm py-2 px-3 font-semibold w-auto"
+                            style="min-width:170px;"
+                            onchange="filterTable()">
                         <option value="">-- Semua Role --</option>
-                        <option value="admin">Admin</option>
                         <option value="petugas">Petugas</option>
                         <option value="pimpinan">Pimpinan</option>
                         <option value="editor">Editor</option>
@@ -150,158 +205,193 @@
             </div>
         </div>
 
-        <!-- Table Body -->
+        {{-- Table Body --}}
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-bordered align-middle mb-0 custom-green-table" id="petugasTable">
+                <table class="table table-bordered align-middle mb-0 custom-green-table"
+                       id="petugasTable">
                     <thead>
                         <tr>
-                            <th class="ps-4 py-3 text-uppercase fs-7 fw-bold text-white" style="width: 70px;">No</th>
-                            <th class="py-3 text-uppercase fs-7 fw-bold text-white">Petugas / Nama</th>
-                            <th class="py-3 text-uppercase fs-7 fw-bold text-white">Username Login</th>
-                            <th class="py-3 text-uppercase fs-7 fw-bold text-white text-center">Hak Akses / Role</th>
-                            <th class="py-3 text-uppercase fs-7 fw-bold text-white text-center" style="width: 130px;">Status Akun</th>
-                            <th class="pe-4 py-3 text-uppercase fs-7 fw-bold text-white text-center" style="width: 250px;">Aksi</th>
+                            <th class="ps-4 py-3 text-uppercase fs-7 fw-bold text-white text-center"
+                                style="width:60px;">No</th>
+                            <th class="py-3 text-uppercase fs-7 fw-bold text-white">
+                                Petugas / Nama
+                            </th>
+                            <th class="py-3 text-uppercase fs-7 fw-bold text-white text-center"
+                                style="width:180px;">Hak Akses / Role</th>
+                            <th class="py-3 text-uppercase fs-7 fw-bold text-white text-center"
+                                style="width:160px;">Status Akun</th>
+                            <th class="pe-4 py-3 text-uppercase fs-7 fw-bold text-white text-center"
+                                style="width:120px;">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        @forelse($petugas as $index => $p)
-                            @php
-                                $rawNama = trim($p->nama ?? $p->nama_petugas ?? $p->nama_lengkap ?? $p->name ?? '');
-                                $namaFinal = ($rawNama === '' || $rawNama === '-') ? ('Petugas ' . $p->id) : $rawNama;
 
+                    <tbody>
+                        @forelse($filteredPetugas as $index => $p)
+
+                            @php
+                                $rawNama = trim(
+                                    $p->nama
+                                    ?? $p->nama_petugas
+                                    ?? $p->nama_lengkap
+                                    ?? $p->name
+                                    ?? ''
+                                );
+
+                                $namaFinal = ($rawNama === '' || $rawNama === '-')
+                                    ? ('Petugas ' . $p->id)
+                                    : $rawNama;
+
+                                // Username ditampilkan sebagai alamat email.
                                 $rawUsername = strtolower(trim($p->username ?? ''));
+
                                 if ($rawUsername === '' || $rawUsername === '-') {
                                     $rawUsername = 'petugas' . $p->id;
                                 }
+
                                 $usernameFinal = $rawUsername;
 
-                                $cleanNameForInitial = preg_replace('/[^a-zA-Z]/', '', $namaFinal);
-                                $initial = !empty($cleanNameForInitial) ? strtoupper(substr($cleanNameForInitial, 0, 1)) : 'P';
+                                $cleanNameForInitial = preg_replace(
+                                    '/[^a-zA-Z]/',
+                                    '',
+                                    $namaFinal
+                                );
+
+                                $initial = !empty($cleanNameForInitial)
+                                    ? strtoupper(substr($cleanNameForInitial, 0, 1))
+                                    : 'P';
+
+                                $isActive = $p->is_active ?? true;
                             @endphp
-                            <tr class="petugas-row hover-row-teal" data-name="{{ strtolower($namaFinal) }}" data-username="{{ strtolower($usernameFinal) }}" data-role="{{ strtolower($p->role ?? 'petugas') }}">
-                                <td class="ps-4 fw-bold" style="color: #0f766e;">{{ $index + 1 }}</td>
+
+                            <tr class="petugas-row hover-row-teal"
+                                data-name="{{ strtolower($namaFinal) }}"
+                                data-username="{{ strtolower($usernameFinal) }}"
+                                data-email="{{ strtolower($usernameFinal . '@sipedok.com') }}"
+                                data-role="{{ strtolower($p->role ?? 'petugas') }}">
+
+                                {{-- Nomor --}}
+                                <td class="ps-4 text-center fw-bold" style="color:#0f766e;">
+                                    {{ $loop->iteration }}
+                                </td>
+
+                                {{-- Petugas / Nama --}}
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="avatar-box rounded-circle fw-black text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; background: linear-gradient(135deg, #0d9488 0%, #042f2e 100%); font-size: 16px; flex-shrink: 0;">
+                                        <div class="avatar-box rounded-circle fw-bold text-white d-flex align-items-center justify-content-center shadow-sm"
+                                             style="width:38px;height:38px;background:linear-gradient(135deg,#0d9488 0%,#042f2e 100%);font-size:14px;flex-shrink:0;">
                                             {{ $initial }}
                                         </div>
+
                                         <div>
-                                            <span class="fw-bold d-block mb-0.5" style="color: #0f766e; font-size: 0.95rem;">{{ $namaFinal }}</span>
-                                            <span class="d-inline-flex align-items-center gap-1" style="color: #0d9488; font-size: 12px;">
-                                                <i class="bi bi-envelope-fill"></i> {{ $usernameFinal }}@sipedok.com
+                                            <span class="fw-bold d-block mb-0"
+                                                  style="color:#0f766e;font-size:.9rem;">
+                                                {{ $namaFinal }}
                                             </span>
+                                            <div class="text-muted" style="font-size: 11px;">
+                                                <i class="bi bi-envelope"></i> {{ strtolower(trim($namaFinal)) }}@sipedok.com
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
-                                <td>
-                                    <span class="badge px-3 py-2 font-monospace fw-bold rounded-3" style="background-color: #f0fdf4; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.85rem;">
-                                        <i class="bi bi-at me-0.5"></i>{{ $usernameFinal }}
+
+                                {{-- Role Badge --}}
+                                <td class="text-center">
+                                    <span class="badge rounded-pill px-3 py-1 fw-semibold"
+                                          style="background-color:#f0fdf4;color:#0f766e;border:1px solid #a7f3d0;font-size:.75rem;">
+                                        {{ ucfirst($p->role ?? 'petugas') }}
                                     </span>
                                 </td>
+
+                                {{-- Status Akun --}}
                                 <td class="text-center">
-                                    @php $role = strtolower($p->role ?? 'petugas'); @endphp
-                                    @if($role == 'admin')
-                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #f3e8ff; color: #6b21a8; border: 1.5px solid #d8b4fe;">
-                                            <i class="bi bi-shield-check me-1"></i> Admin
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-2 cursor-pointer"
+                                         onclick="showStatusModal(
+                                             '{{ $p->id }}',
+                                             {{ Js::from($namaFinal) }},
+                                             {{ $isActive ? 'true' : 'false' }}
+                                         )"
+                                         title="Klik untuk mengubah status">
+
+                                        <div class="toggle-switch {{ $isActive ? 'active' : 'inactive' }}">
+                                            <div class="toggle-circle"></div>
+                                        </div>
+
+                                        <span class="fw-bold small {{ $isActive ? 'text-success' : 'text-muted' }}">
+                                            {{ $isActive ? 'ON' : 'OFF' }}
                                         </span>
-                                    @elseif($role == 'petugas')
-                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #ccfbf1; color: #0f766e; border: 1.5px solid #5eead4;">
-                                            <i class="bi bi-person-badge-fill me-1"></i> Petugas
-                                        </span>
-                                    @elseif($role == 'pimpinan')
-                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d;">
-                                            <i class="bi bi-star-fill me-1"></i> Pimpinan
-                                        </span>
-                                    @elseif($role == 'editor')
-                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc;">
-                                            <i class="bi bi-camera-video-fill me-1"></i> Editor
-                                        </span>
-                                    @else
-                                        <span class="badge rounded-pill px-3 py-2 bg-secondary text-white fw-bold">
-                                            {{ ucfirst($role) }}
-                                        </span>
-                                    @endif
+                                    </div>
+
+                                    {{-- Form Hidden Status --}}
+                                    <form id="form-status-{{ $p->id }}"
+                                          action="{{ $isActive
+                                              ? route('admin.users.nonaktifkan', $p->id)
+                                              : route('admin.users.aktifkan', $p->id) }}"
+                                          method="POST"
+                                          class="d-none">
+                                        @csrf
+                                        @method('PATCH')
+                                    </form>
                                 </td>
 
-                                <!-- Status Akun -->
-                                <td class="text-center">
-                                    @if($p->is_active ?? true)
-                                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background-color: #d1fae5; color: #065f46; border: 1.5px solid #6ee7b7;">
-                                            <i class="bi bi-check-circle-fill me-1"></i> Aktif
-                                        </span>
-                                    @else
-                                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background-color: #ffe4e6; color: #9f1239; border: 1.5px solid #fca5a5;">
-                                            <i class="bi bi-x-circle-fill me-1"></i> Non-Aktif
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <!-- Aksi -->
+                                {{-- Aksi --}}
                                 <td class="pe-4 text-center">
-                                    <div class="d-inline-flex align-items-center gap-1 p-1 rounded-3" style="background-color: #f0fdf4; border: 1px solid #ccfbf1;">
-                                        <!-- Edit Button -->
-                                        <a href="{{ route('admin.datapetugas.edit', $p->id) }}" class="btn btn-sm btn-white text-warning border-0 rounded-2 px-2 py-1.5 d-flex align-items-center gap-1 shadow-sm" title="Edit Data Petugas">
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                                        <a href="{{ route('admin.datapetugas.edit', $p->id) }}"
+                                           class="btn btn-sm btn-outline-warning border rounded-circle d-flex align-items-center justify-content-center shadow-sm hover-scale"
+                                           style="width:32px;height:32px;padding:0;"
+                                           title="Edit Data">
                                             <i class="bi bi-pencil-square fs-6"></i>
-                                            <span class="small fw-semibold">Edit</span>
                                         </a>
 
-                                        <!-- Toggle Status Button -->
-                                        @if($p->is_active ?? true)
-                                            <form action="{{ route('admin.users.nonaktifkan', $p->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-white text-warning border-0 rounded-2 px-2 py-1.5 d-flex align-items-center gap-1 shadow-sm" title="Nonaktifkan User" onclick="return confirm('Apakah Anda yakin ingin MENONAKTIFKAN akun {{ $namaFinal }}?');">
-                                                    <i class="bi bi-person-x-fill fs-6 text-warning"></i>
-                                                    <span class="small fw-semibold text-warning">Matikan</span>
-                                                </button>
-                                            </form>
-                                        @else
-                                            <form action="{{ route('admin.users.aktifkan', $p->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-white text-success border-0 rounded-2 px-2 py-1.5 d-flex align-items-center gap-1 shadow-sm" title="Aktifkan User" onclick="return confirm('Apakah Anda yakin ingin MENGAKTIFKAN akun {{ $namaFinal }}?');">
-                                                    <i class="bi bi-person-check-fill fs-6 text-success"></i>
-                                                    <span class="small fw-semibold text-success">Aktifkan</span>
-                                                </button>
-                                            </form>
-                                        @endif
-                                        
-                                        <!-- Delete Form -->
-                                        <form action="{{ route('admin.users.destroy', $p->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus petugas {{ $namaFinal }}? Akun login terkait juga akan dihapus.');">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger border rounded-circle d-flex align-items-center justify-content-center shadow-sm hover-scale"
+                                                style="width:32px;height:32px;padding:0;"
+                                                title="Hapus Data"
+                                                onclick="showDeleteModal(
+                                                    '{{ $p->id }}',
+                                                    {{ Js::from($namaFinal) }}
+                                                )">
+                                            <i class="bi bi-trash3 fs-6"></i>
+                                        </button>
+
+                                        <form id="form-delete-{{ $p->id }}"
+                                              action="{{ route('admin.users.destroy', $p->id) }}"
+                                              method="POST"
+                                              class="d-none">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-white text-danger border-0 rounded-2 px-2 py-1.5 d-flex align-items-center gap-1 shadow-sm" title="Hapus Petugas">
-                                                <i class="bi bi-trash3-fill fs-6"></i>
-                                                <span class="small fw-semibold">Hapus</span>
-                                            </button>
                                         </form>
                                     </div>
                                 </td>
                             </tr>
+
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5">
-                                    <div class="py-4">
-                                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 64px; height: 64px; background-color: #ccfbf1; color: #0f766e;">
-                                            <i class="bi bi-people-fill fs-2"></i>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="py-3">
+                                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm"
+                                             style="width:50px;height:50px;background-color:#ccfbf1;color:#0f766e;">
+                                            <i class="bi bi-people-fill fs-4"></i>
                                         </div>
-                                        <h6 class="fw-bold mb-1" style="color: #0f766e;">Belum Ada Data Petugas</h6>
-                                        <p class="small mb-0" style="color: #0d9488;">Belum ada data petugas yang terdaftar di dalam sistem.</p>
+                                        <h6 class="fw-bold mb-1" style="color:#0f766e;">
+                                            Belum Ada Data Petugas
+                                        </h6>
+                                        <p class="small text-muted mb-0">
+                                            Belum ada data petugas operasional yang terdaftar.
+                                        </p>
                                     </div>
                                 </td>
                             </tr>
                         @endforelse
 
-                        <!-- Row Khusus Hasil Pencarian Kosong (JS) -->
-                        <tr id="noResultsRow" style="display: none;">
-                            <td colspan="6" class="text-center py-5">
-                                <div class="py-3">
-                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 54px; height: 54px; background-color: #fef2f2; color: #ef4444;">
-                                        <i class="bi bi-search fs-3"></i>
-                                    </div>
-                                    <h6 class="fw-bold mb-1" style="color: #991b1b;">Data Tidak Ditemukan</h6>
-                                    <p class="small text-muted mb-0">Tidak ada data petugas yang cocok dengan kata kunci atau filter yang Anda pilih.</p>
+                        <tr id="noResultsRow" style="display:none;">
+                            <td colspan="5" class="text-center py-5">
+                                <div class="py-2">
+                                    <h6 class="fw-bold mb-1 text-danger">Data Tidak Ditemukan</h6>
+                                    <p class="small text-muted mb-0">
+                                        Tidak ada data yang cocok dengan kata kunci filter Anda.
+                                    </p>
                                 </div>
                             </td>
                         </tr>
@@ -310,30 +400,118 @@
             </div>
         </div>
 
-        <!-- Footer Info -->
-        <div class="card-footer py-3 px-4 border-top d-flex justify-content-between align-items-center" style="background-color: rgba(240, 253, 244, 0.5); border-color: #ccfbf1 !important;">
-            <span class="text-muted small">
-                Menampilkan <strong id="visibleCount" class="fw-bold" style="color: #0f766e;">{{ count($petugas) }}</strong> dari <strong class="fw-bold" style="color: #0f766e;">{{ count($petugas) }}</strong> total data petugas.
-            </span>
-            <span class="badge bg-white border px-3 py-1.5 rounded-pill shadow-sm" style="color: #0f766e; border-color: #99f6e4 !important;">
-                SIPEDOK Admin Module
-            </span>
+        {{-- Footer Info dan Pagination --}}
+        <div class="card-footer py-3 px-4 border-top d-flex flex-column flex-md-row justify-content-between align-items-center bg-white gap-3"
+             style="border-color:#f1f5f9!important;">
+
+            <div class="text-muted small">
+                @if(method_exists($petugas, 'firstItem'))
+                    Menampilkan
+                    <strong class="fw-bold" style="color:#0f766e;">
+                        {{ $petugas->firstItem() ?? 0 }}
+                    </strong>
+                    -
+                    <strong class="fw-bold" style="color:#0f766e;">
+                        {{ $petugas->lastItem() ?? 0 }}
+                    </strong>
+                    dari
+                    <strong class="fw-bold" style="color:#0f766e;">
+                        {{ $petugas->total() }}
+                    </strong>
+                    data petugas.
+                @else
+                    Menampilkan
+                    <strong id="visibleCount" class="fw-bold" style="color:#0f766e;">
+                        {{ $filteredPetugas->count() }}
+                    </strong>
+                    data petugas.
+                @endif
+            </div>
+
+            <div>
+                @if(method_exists($petugas, 'links'))
+                    {{ $petugas->links('pagination::bootstrap-5') }}
+                @endif
+            </div>
         </div>
     </div>
+</div>
 
+{{-- Modal Konfirmasi Status --}}
+<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-body text-center p-4">
+                <div id="statusIconContainer"
+                     class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm"
+                     style="width:56px;height:56px;">
+                    <i class="bi fs-3" id="statusIcon"></i>
+                </div>
+
+                <h5 class="fw-bold mb-2 text-dark" id="statusModalTitle">Konfirmasi</h5>
+                <p class="small text-muted mb-4" id="statusModalBody">Apakah Anda yakin?</p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button"
+                            class="btn btn-light rounded-3 px-3 fw-semibold small"
+                            data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="button"
+                            class="btn rounded-3 px-3 fw-semibold small text-white"
+                            id="btnConfirmStatus">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Modal Konfirmasi Hapus --}}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-body text-center p-4">
+                <div class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center mb-3 shadow-sm"
+                     style="width:56px;height:56px;">
+                    <i class="bi bi-trash3-fill fs-3"></i>
+                </div>
+
+                <h5 class="fw-bold mb-2 text-dark">Hapus Data</h5>
+                <p class="small text-muted mb-4">
+                    Apakah Anda yakin ingin menghapus petugas
+                    <strong class="text-dark" id="deletePetugasName"></strong>?
+                    Data yang dihapus tidak dapat dikembalikan.
+                </p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button"
+                            class="btn btn-light rounded-3 px-3 fw-semibold small"
+                            data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="button"
+                            class="btn btn-danger rounded-3 px-3 fw-semibold small"
+                            id="btnConfirmDelete">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <style>
-    /* Custom Green Table Styles */
     .custom-green-table {
         border-collapse: collapse !important;
         width: 100%;
-        border: 2px solid #0d9488 !important;
+        border: 1px solid #0d9488 !important;
     }
-    
+
     .custom-green-table th,
     .custom-green-table td {
-        border-right: 2px solid #2dd4bf !important;
+        border-right: 1px solid #2dd4bf !important;
         border-bottom: 1px solid #a7f3d0 !important;
         color: #0f766e !important;
         vertical-align: middle;
@@ -348,7 +526,7 @@
         background-color: #0f766e !important;
         color: #ffffff !important;
         border-bottom: 2px solid #042f2e !important;
-        border-right: 2px solid rgba(255, 255, 255, 0.3) !important;
+        border-right: 1px solid rgba(255,255,255,.2) !important;
         font-weight: 700;
     }
 
@@ -357,45 +535,151 @@
     }
 
     .hover-row-teal:hover {
-        background-color: #ecfdf5 !important;
-    }
-
-    .hover-scale {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    
-    .hover-scale:hover {
-        transform: translateY(-2px);
-    }
-
-    /* Style Dropdown Filter Konsisten */
-    #roleFilter {
         background-color: #f0fdf4 !important;
+    }
+
+    #roleFilter {
+        background-color: #ffffff !important;
         color: #0f766e !important;
         border: 1px solid #81c784 !important;
         font-weight: 600;
     }
 
-    #roleFilter option {
-        background-color: #ffffff !important;
-        color: #0f766e !important;
+    .hover-scale {
+        transition: transform .15s ease, background-color .15s ease;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.1);
+    }
+
+    .toggle-switch {
+        width: 42px;
+        height: 22px;
+        border-radius: 20px;
+        position: relative;
+        transition: background-color .2s ease;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch.active {
+        background-color: #10b981;
+    }
+
+    .toggle-switch.inactive {
+        background-color: #cbd5e1;
+    }
+
+    .toggle-circle {
+        width: 16px;
+        height: 16px;
+        background-color: #ffffff;
+        border-radius: 50%;
+        position: absolute;
+        top: 3px;
+        transition: transform .2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+
+    .toggle-switch.active .toggle-circle {
+        transform: translateX(22px);
+    }
+
+    .toggle-switch.inactive .toggle-circle {
+        transform: translateX(3px);
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .pagination {
+        margin-bottom: 0 !important;
+    }
+
+    .pagination .page-item .page-link {
+        color: #0f766e;
+        border-color: #ccfbf1;
+        font-size: .85rem;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #0f766e;
+        border-color: #0f766e;
+        color: #ffffff;
     }
 </style>
 
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const alerts = document.querySelectorAll(
+            '#autoDismissAlertSuccess, #autoDismissAlertError'
+        );
+
+        alerts.forEach(function (alert) {
+            setTimeout(function () {
+                alert.style.opacity = '0';
+
+                setTimeout(function () {
+                    alert.remove();
+                }, 500);
+            }, 3000);
+        });
+
+        const confirmStatusButton = document.getElementById('btnConfirmStatus');
+        const confirmDeleteButton = document.getElementById('btnConfirmDelete');
+
+        if (confirmStatusButton) {
+            confirmStatusButton.addEventListener('click', function () {
+                if (activeFormId) {
+                    const form = document.getElementById(activeFormId);
+
+                    if (form) {
+                        form.submit();
+                    }
+                }
+            });
+        }
+
+        if (confirmDeleteButton) {
+            confirmDeleteButton.addEventListener('click', function () {
+                if (activeFormId) {
+                    const form = document.getElementById(activeFormId);
+
+                    if (form) {
+                        form.submit();
+                    }
+                }
+            });
+        }
+    });
+
+    let activeFormId = null;
+
     function filterTable() {
-        const searchInput = document.getElementById('searchInput').value.toLowerCase().trim();
-        const roleFilter = document.getElementById('roleFilter').value.toLowerCase().trim();
+        const searchElement = document.getElementById('searchInput');
+        const roleElement = document.getElementById('roleFilter');
+
+        const searchInput = searchElement.value.toLowerCase().trim();
+        const roleFilter = roleElement.value.toLowerCase().trim();
+
         const rows = document.querySelectorAll('.petugas-row');
         let visibleCount = 0;
 
-        rows.forEach(row => {
+        rows.forEach(function (row) {
             const name = row.getAttribute('data-name') || '';
             const username = row.getAttribute('data-username') || '';
+            const email = row.getAttribute('data-email') || '';
             const role = row.getAttribute('data-role') || '';
 
-            const matchesSearch = name.includes(searchInput) || username.includes(searchInput);
-            const matchesRole = roleFilter === '' || role === roleFilter;
+            const matchesSearch =
+                name.includes(searchInput) ||
+                username.includes(searchInput) ||
+                email.includes(searchInput);
+
+            const matchesRole =
+                roleFilter === '' || role === roleFilter;
 
             if (matchesSearch && matchesRole) {
                 row.style.display = '';
@@ -405,23 +689,85 @@
             }
         });
 
-        // Update Counter
-        const visibleCountElem = document.getElementById('visibleCount');
-        if (visibleCountElem) {
-            visibleCountElem.textContent = visibleCount;
+        const visibleCountElement = document.getElementById('visibleCount');
+
+        if (visibleCountElement) {
+            visibleCountElement.textContent = visibleCount;
         }
 
-        // Tampilkan Pesan "Data Tidak Ditemukan" Jika Filter Kosong
         const noResultsRow = document.getElementById('noResultsRow');
+
         if (noResultsRow) {
-            noResultsRow.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+            noResultsRow.style.display =
+                visibleCount === 0 && rows.length > 0 ? '' : 'none';
         }
     }
 
     function resetSearch() {
         document.getElementById('searchInput').value = '';
         document.getElementById('roleFilter').value = '';
+
         filterTable();
+    }
+
+    function showStatusModal(id, name, isActive) {
+        activeFormId = 'form-status-' + id;
+
+        const titleElement = document.getElementById('statusModalTitle');
+        const bodyElement = document.getElementById('statusModalBody');
+        const iconContainer = document.getElementById('statusIconContainer');
+        const iconElement = document.getElementById('statusIcon');
+        const confirmButton = document.getElementById('btnConfirmStatus');
+
+        // Gunakan textContent agar nama tidak diproses sebagai HTML.
+        bodyElement.replaceChildren();
+
+        const message = document.createTextNode(
+            isActive
+                ? 'Nonaktifkan akun untuk '
+                : 'Aktifkan kembali akun untuk '
+        );
+
+        const nameElement = document.createElement('strong');
+        nameElement.textContent = name;
+
+        const ending = document.createTextNode(
+            isActive
+                ? '? Staf tidak akan bisa mengakses sistem.'
+                : '? Staf dapat login kembali ke sistem.'
+        );
+
+        bodyElement.append(message, nameElement, ending);
+
+        if (isActive) {
+            titleElement.textContent = 'Nonaktifkan Akun';
+            iconContainer.className =
+                'rounded-circle bg-warning-subtle text-warning d-inline-flex align-items-center justify-content-center mb-3 shadow-sm';
+            iconElement.className = 'bi bi-person-x-fill fs-3';
+            confirmButton.className =
+                'btn btn-warning rounded-3 px-3 fw-semibold small text-dark';
+        } else {
+            titleElement.textContent = 'Aktifkan Akun';
+            iconContainer.className =
+                'rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-3 shadow-sm';
+            iconElement.className = 'bi bi-person-check-fill fs-3';
+            confirmButton.className =
+                'btn btn-success rounded-3 px-3 fw-semibold small text-white';
+        }
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('statusModal')
+        ).show();
+    }
+
+    function showDeleteModal(id, name) {
+        activeFormId = 'form-delete-' + id;
+
+        document.getElementById('deletePetugasName').textContent = name;
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('deleteModal')
+        ).show();
     }
 </script>
 

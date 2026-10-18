@@ -25,20 +25,34 @@ class FolderDokumentasiController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | INDEX FOLDER (UNTUK PETUGAS)
+    | INDEX FOLDER
     |--------------------------------------------------------------------------
     */
     public function index(Request $request)
     {
-        $query = FolderDokumentasi::with(['kegiatan', 'dokumentasi'])->latest();
+        $query = FolderDokumentasi::with([
+            'kegiatan',
+            'dokumentasi'
+        ])->latest();
 
         if ($request->filled('search')) {
-            $query->where('nama_folder', 'like', '%' . $request->search . '%');
+            $search = trim($request->search);
+
+            $query->where(
+                'nama_folder',
+                'like',
+                '%' . $search . '%'
+            );
         }
 
-        $folders = $query->paginate(12);
+        $folders = $query
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('petugas.folder.index', compact('folders'));
+        return view(
+            'petugas.folder.index',
+            compact('folders')
+        );
     }
 
     /*
@@ -46,25 +60,110 @@ class FolderDokumentasiController extends Controller
     | SHOW FOLDER
     |--------------------------------------------------------------------------
     */
-    public function show($folderId)
+    public function show(Request $request, $folderId)
     {
-        $folder = FolderDokumentasi::findOrFail($folderId);
+        $folder = FolderDokumentasi::with('kegiatan')
+            ->findOrFail($folderId);
 
-        $dokumentasi = Dokumentasi::where('folder_id', $folder->id)
-            ->with('uploader')
-            ->orderByDesc('uploaded_at')
-            ->orderByDesc('id')
-            ->get();
+        /*
+        |--------------------------------------------------------------------------
+        | QUERY DOKUMENTASI
+        |--------------------------------------------------------------------------
+        */
+        $query = Dokumentasi::where(
+            'folder_id',
+            $folder->id
+        )->with('uploader');
 
-        $folder->load('kegiatan');
+        /*
+        |--------------------------------------------------------------------------
+        | SEARCH NAMA FILE
+        |--------------------------------------------------------------------------
+        */
+        if ($request->filled('search')) {
+            $search = trim($request->search);
 
-        $pimpinanList = User::where('role', 'pimpinan')->get();
+            $query->where(
+                'nama_file',
+                'like',
+                '%' . $search . '%'
+            );
+        }
 
-        return view('petugas.folder.show', [
-            'folder'       => $folder,
-            'dokumentasi'  => $dokumentasi,
-            'pimpinanList' => $pimpinanList,
-        ]);
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER FOTO / VIDEO
+        |--------------------------------------------------------------------------
+        */
+        if (
+            $request->filled('type') &&
+            in_array($request->type, ['foto', 'video'])
+        ) {
+            $query->where(
+                'tipe_file',
+                $request->type
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SORTING
+        |--------------------------------------------------------------------------
+        */
+        switch ($request->get('sort', 'terbaru')) {
+            case 'nama':
+                $query
+                    ->orderBy('nama_file', 'asc')
+                    ->orderBy('id', 'asc');
+                break;
+
+            case 'terlama':
+                $query
+                    ->orderBy('uploaded_at', 'asc')
+                    ->orderBy('id', 'asc');
+                break;
+
+            case 'ukuran':
+                $query
+                    ->orderBy('ukuran_file', 'desc')
+                    ->orderBy('id', 'desc');
+                break;
+
+            case 'terbaru':
+            default:
+                $query
+                    ->orderByDesc('uploaded_at')
+                    ->orderByDesc('id');
+                break;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAGINATION
+        |--------------------------------------------------------------------------
+        */
+        $dokumentasi = $query
+            ->paginate(12)
+            ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | LIST PIMPINAN
+        |--------------------------------------------------------------------------
+        */
+        $pimpinanList = User::where(
+            'role',
+            'pimpinan'
+        )->get();
+
+        return view(
+            'petugas.folder.show',
+            compact(
+                'folder',
+                'dokumentasi',
+                'pimpinanList'
+            )
+        );
     }
 
     /*
@@ -75,15 +174,31 @@ class FolderDokumentasiController extends Controller
     public function upload(Request $request, $folderId)
     {
         $request->validate([
-            'files.*' => 'required|file|mimes:jpg,jpeg,png,mp4,mov,avi|max:50000',
+            'files' => 'required|array|min:1',
+            'files.*' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,gif,webp,mp4,mov,avi,mkv,webm',
+                'max:512000',
+            ],
         ]);
 
         $folder = FolderDokumentasi::findOrFail($folderId);
 
         if ($request->hasFile('files')) {
             foreach ($request->file('files') as $file) {
-                $path = $file->store('dokumentasi', 'public');
-                $tipe = str_contains($file->getMimeType(), 'video') ? 'video' : 'foto';
+
+                $path = $file->store(
+                    'dokumentasi',
+                    'public'
+                );
+
+                $tipe = str_contains(
+                    $file->getMimeType(),
+                    'video'
+                )
+                    ? 'video'
+                    : 'foto';
 
                 $dokumentasi = Dokumentasi::create([
                     'folder_id'   => $folder->id,
@@ -96,14 +211,25 @@ class FolderDokumentasiController extends Controller
                 ]);
 
                 LogHelper::record(
-                    'upload', 
-                    $dokumentasi->id, 
-                    'Mengunggah file ' . $file->getClientOriginalName() . ' ke folder ' . $folder->nama_folder
+                    'upload',
+                    $dokumentasi->id,
+                    'Mengunggah file ' .
+                    $file->getClientOriginalName() .
+                    ' ke folder ' .
+                    $folder->nama_folder
                 );
             }
         }
 
-        return redirect()->back()->with('success', 'Dokumentasi berhasil diunggah.');
+        return redirect()
+            ->route(
+                'petugas.folder.show',
+                ['folder' => $folder->id]
+            )
+            ->with(
+                'success',
+                'Dokumentasi berhasil diunggah.'
+            );
     }
 
     /*
@@ -120,19 +246,30 @@ class FolderDokumentasiController extends Controller
         ]);
 
         $namaLama = $folder->nama_folder;
+
         $folder->update([
-            'nama_folder' => $request->nama_folder,
+            'nama_folder' => trim($request->nama_folder),
         ]);
 
         LogHelper::record(
             'edit_upload',
             null,
-            'Mengubah nama folder dari "' . $namaLama . '" menjadi "' . $request->nama_folder . '"'
+            'Mengubah nama folder dari "' .
+            $namaLama .
+            '" menjadi "' .
+            $folder->nama_folder .
+            '"'
         );
 
         return redirect()
-            ->route('petugas.folder.show', ['folder' => $folder->id])
-            ->with('success', 'Nama folder berhasil diubah.');
+            ->route(
+                'petugas.folder.show',
+                ['folder' => $folder->id]
+            )
+            ->with(
+                'success',
+                'Nama folder berhasil diubah.'
+            );
     }
 
     /*
@@ -143,27 +280,49 @@ class FolderDokumentasiController extends Controller
     public function destroy($folderId)
     {
         $folder = FolderDokumentasi::findOrFail($folderId);
-        $dokumentasi = Dokumentasi::where('folder_id', $folder->id)->get();
+
+        $dokumentasi = Dokumentasi::where(
+            'folder_id',
+            $folder->id
+        )->get();
 
         foreach ($dokumentasi as $file) {
-            if ($file->path_file && Storage::disk('public')->exists($file->path_file)) {
-                Storage::disk('public')->delete($file->path_file);
+
+            if (
+                $file->path_file &&
+                Storage::disk('public')->exists(
+                    $file->path_file
+                )
+            ) {
+                Storage::disk('public')->delete(
+                    $file->path_file
+                );
             }
         }
 
         LogHelper::record(
             'archive',
             null,
-            'Menghapus folder ' . $folder->nama_folder . ' beserta seluruh isinya'
+            'Menghapus folder ' .
+            $folder->nama_folder .
+            ' beserta seluruh isinya'
         );
 
-        Dokumentasi::where('folder_id', $folder->id)->delete();
+        Dokumentasi::where(
+            'folder_id',
+            $folder->id
+        )->delete();
+
         $folder->disposisi()->delete();
+
         $folder->delete();
 
         return redirect()
             ->route('petugas.dashboard')
-            ->with('success', 'Folder berhasil dihapus.');
+            ->with(
+                'success',
+                'Folder berhasil dihapus.'
+            );
     }
 
     /*
@@ -174,19 +333,30 @@ class FolderDokumentasiController extends Controller
     public function preview($id)
     {
         $dokumentasi = Dokumentasi::findOrFail($id);
+
         $disk = Storage::disk('public');
 
-        if (!$dokumentasi->path_file || !$disk->exists($dokumentasi->path_file)) {
+        if (
+            !$dokumentasi->path_file ||
+            !$disk->exists($dokumentasi->path_file)
+        ) {
             abort(404, 'File tidak ditemukan.');
         }
 
-        $path = $disk->path($dokumentasi->path_file);
+        $path = $disk->path(
+            $dokumentasi->path_file
+        );
 
         if (!file_exists($path)) {
             abort(404, 'File fisik tidak ditemukan.');
         }
 
-        LogHelper::record('view', $dokumentasi->id, 'Melihat/Membuka preview file ' . $dokumentasi->nama_file);
+        LogHelper::record(
+            'view',
+            $dokumentasi->id,
+            'Melihat/Membuka preview file ' .
+            $dokumentasi->nama_file
+        );
 
         return response()->file($path);
     }
@@ -199,56 +369,94 @@ class FolderDokumentasiController extends Controller
     public function download($id)
     {
         $dokumentasi = Dokumentasi::findOrFail($id);
+
         $disk = Storage::disk('public');
 
-        if (!$dokumentasi->path_file || !$disk->exists($dokumentasi->path_file)) {
+        if (
+            !$dokumentasi->path_file ||
+            !$disk->exists($dokumentasi->path_file)
+        ) {
             abort(404, 'File tidak ditemukan.');
         }
 
-        LogHelper::record('download', $dokumentasi->id, 'Mengunduh file ' . $dokumentasi->nama_file);
+        LogHelper::record(
+            'download',
+            $dokumentasi->id,
+            'Mengunduh file ' .
+            $dokumentasi->nama_file
+        );
 
         return response()->download(
-            $disk->path($dokumentasi->path_file),
+            $disk->path(
+                $dokumentasi->path_file
+            ),
             $dokumentasi->nama_file
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | RENAME FILE
-    |--------------------------------------------------------------------------
-    */
-    public function renameFile(Request $request, $id)
-    {
-        $dokumentasi = Dokumentasi::findOrFail($id);
 
-        $request->validate([
-            'nama_file' => 'required|string|max:255',
-        ]);
+   
+public function renameFile(Request $request, $id)
+{
+    $dokumentasi = Dokumentasi::findOrFail($id);
 
-        $namaLama = $dokumentasi->nama_file;
-        $namaBaru = trim($request->nama_file);
-        $extension = pathinfo($dokumentasi->nama_file, PATHINFO_EXTENSION);
+    $request->validate([
+        'nama_file' => [
+            'required',
+            'string',
+            'max:255',
+        ],
+    ]);
 
-        if ($extension && !Str::endsWith(strtolower($namaBaru), '.' . strtolower($extension))) {
-            $namaBaru .= '.' . $extension;
-        }
+    $namaLama = $dokumentasi->nama_file;
+    $namaBaru = trim($request->input('nama_file'));
 
-        $dokumentasi->update([
-            'nama_file' => $namaBaru,
-        ]);
-
-        LogHelper::record(
-            'edit_upload',
-            $dokumentasi->id,
-            'Mengubah nama file dari "' . $namaLama . '" menjadi "' . $namaBaru . '"'
-        );
-
-        return redirect()
-            ->route('petugas.folder.show', ['folder' => $dokumentasi->folder_id])
-            ->with('success', 'Nama file berhasil diubah.');
+    if ($namaBaru === '') {
+        return response()->json([
+            'success' => false,
+            'message' => 'Nama file tidak boleh kosong.',
+        ], 422);
     }
 
+    $extension = pathinfo($namaLama, PATHINFO_EXTENSION);
+
+    if ($extension) {
+        $namaTanpaEkstensi = pathinfo($namaBaru, PATHINFO_FILENAME);
+        $namaTanpaEkstensi = trim($namaTanpaEkstensi);
+
+        if ($namaTanpaEkstensi === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Nama file tidak boleh kosong.',
+            ], 422);
+        }
+
+        $namaBaru = $namaTanpaEkstensi . '.' . $extension;
+    }
+
+    if ($namaBaru === $namaLama) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Nama file tidak mengalami perubahan.',
+            'nama_file' => $namaLama,
+        ]);
+    }
+
+    $dokumentasi->nama_file = $namaBaru;
+    $dokumentasi->save();
+
+    LogHelper::record(
+        'edit_upload',
+        $dokumentasi->id,
+        'Mengubah nama file dari "' . $namaLama . '" menjadi "' . $namaBaru . '"'
+    );
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Nama file berhasil diperbarui.',
+        'nama_file' => $dokumentasi->nama_file,
+    ], 200);
+}
     /*
     |--------------------------------------------------------------------------
     | DELETE FILE
@@ -257,15 +465,23 @@ class FolderDokumentasiController extends Controller
     public function destroyFile($id)
     {
         $dokumentasi = Dokumentasi::findOrFail($id);
+
         $folderId = $dokumentasi->folder_id;
         $namaFile = $dokumentasi->nama_file;
 
-        if ($dokumentasi->path_file && Storage::disk('public')->exists($dokumentasi->path_file)) {
-            Storage::disk('public')->delete($dokumentasi->path_file);
+        if (
+            $dokumentasi->path_file &&
+            Storage::disk('public')->exists(
+                $dokumentasi->path_file
+            )
+        ) {
+            Storage::disk('public')->delete(
+                $dokumentasi->path_file
+            );
         }
 
         LogHelper::record(
-            'archive',
+            'delete',
             $dokumentasi->id,
             'Menghapus file ' . $namaFile
         );
@@ -273,27 +489,44 @@ class FolderDokumentasiController extends Controller
         $dokumentasi->delete();
 
         return redirect()
-            ->route('petugas.folder.show', ['folder' => $folderId])
-            ->with('success', 'File berhasil dihapus.');
+            ->route(
+                'petugas.folder.show',
+                ['folder' => $folderId]
+            )
+            ->with(
+                'success',
+                'File berhasil dihapus.'
+            );
     }
 
     /*
     |--------------------------------------------------------------------------
-    | KIRIM FOLDER KE PIMPINAN (KURASI & WA)
+    | KIRIM FOLDER KE PIMPINAN
     |--------------------------------------------------------------------------
     */
-    public function kirimPimpinan(Request $request, $folderId)
-    {
+    public function kirimPimpinan(
+        Request $request,
+        $folderId
+    ) {
         $request->validate([
             'pimpinan_id' => 'required|exists:users,id',
         ]);
 
-        $folder = FolderDokumentasi::with('dokumentasi')->findOrFail($folderId);
-        $pimpinan = User::findOrFail($request->pimpinan_id);
+        $folder = FolderDokumentasi::with(
+            'dokumentasi'
+        )->findOrFail($folderId);
+
+        $pimpinan = User::findOrFail(
+            $request->pimpinan_id
+        );
 
         $token = Str::random(40);
 
-        // 1. BUAT / UPDATE DISPOSISI AGAR PASTI MASUK KE MENU KURASI PIMPINAN
+        /*
+        |--------------------------------------------------------------------------
+        | BUAT / UPDATE DISPOSISI
+        |--------------------------------------------------------------------------
+        */
         DisposisiPimpinan::updateOrCreate(
             [
                 'folder_id'   => $folder->id,
@@ -305,30 +538,53 @@ class FolderDokumentasiController extends Controller
             ]
         );
 
-        // 2. KIRIM WA JIKA NOMOR HP TERSEDIA
+        /*
+        |--------------------------------------------------------------------------
+        | KIRIM WHATSAPP
+        |--------------------------------------------------------------------------
+        */
         if (!empty($pimpinan->no_hp)) {
-            $magicUrl = route('pimpinan.kurasi.wa', $token);
-            
-            // Mencoba kirim WA via Fonnte tanpa membatalkan proses disposisi jika gagal
+
+            $magicUrl = route(
+                'pimpinan.kurasi.wa',
+                $token
+            );
+
             try {
+
                 $this->fonnteService->sendMagicLink(
                     $pimpinan->no_hp,
                     $pimpinan->name,
                     $folder,
                     $magicUrl
                 );
+
             } catch (\Exception $e) {
-                // Abaikan error WA agar data di web tetap masuk
+
+                // Tidak menggagalkan proses disposisi.
             }
         }
 
-        // LOG AKTIVITAS
+        /*
+        |--------------------------------------------------------------------------
+        | LOG AKTIVITAS
+        |--------------------------------------------------------------------------
+        */
         LogHelper::record(
             'selected',
             null,
-            'Berhasil mengirimkan folder "' . $folder->nama_folder . '" ke menu Kurasi Pimpinan (' . $pimpinan->name . ')'
+            'Berhasil mengirimkan folder "' .
+            $folder->nama_folder .
+            '" ke menu Kurasi Pimpinan (' .
+            $pimpinan->name .
+            ')'
         );
 
-        return back()->with('success', 'Folder berhasil dikirim ke menu Kurasi Pimpinan ' . $pimpinan->name . '!');
+        return back()->with(
+            'success',
+            'Folder berhasil dikirim ke menu Kurasi Pimpinan ' .
+            $pimpinan->name .
+            '!'
+        );
     }
 }

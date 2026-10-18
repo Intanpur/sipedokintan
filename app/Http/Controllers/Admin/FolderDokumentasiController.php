@@ -8,7 +8,7 @@ use App\Models\FolderDokumentasi;
 use App\Models\Dokumentasi;
 use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use ZipArchive;
 
@@ -29,6 +29,7 @@ class FolderDokumentasiController extends Controller
             }
         ]);
 
+        // 1. Filter Pencarian (Nama Folder, Kegiatan, atau Petugas)
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
                 $q->where('nama_folder', 'like', '%' . $request->search . '%')
@@ -41,11 +42,20 @@ class FolderDokumentasiController extends Controller
             });
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        // 2. Filter Status (Aman walau kolom status belum dimigrasi di DB)
+        if ($request->filled('status') && Schema::hasColumn('folder_dokumentasi', 'status')) {
+            if ($request->status === 'proses') {
+                // Menggabungkan alur proses jika ada data dari workflow terdahulu
+                $query->whereIn('status', ['proses', 'dikirim_pimpinan', 'dikirim_editor', 'proses_edit']);
+            } else {
+                $query->where('status', $request->status);
+            }
         }
 
-        switch ($request->sort) {
+        // 3. Logika Pengurutan
+        $sortKey = $request->input('urutkan', $request->input('sort', 'terbaru'));
+
+        switch ($sortKey) {
             case 'terlama':
                 $query->oldest();
                 break;
@@ -55,13 +65,16 @@ class FolderDokumentasiController extends Controller
                       ->orderByDesc('files_count');
                 break;
 
+            case 'terbaru':
             default:
                 $query->latest();
                 break;
         }
 
+        // Bawa query string filter di pagination
         $folders = $query->paginate(10)->withQueryString();
 
+        // Statistik Ringkasan Card
         $totalFolder = FolderDokumentasi::count();
         $totalFoto = Dokumentasi::where('tipe_file', 'foto')->count();
         $totalVideo = Dokumentasi::where('tipe_file', 'video')->count();
@@ -85,14 +98,20 @@ class FolderDokumentasiController extends Controller
             'kegiatan_id' => 'required|exists:kegiatan,id',
         ]);
 
-        // 1. Simpan Folder Baru
-        $folder = FolderDokumentasi::create([
+        $data = [
             'nama_folder' => $request->nama_folder,
             'kegiatan_id' => $request->kegiatan_id,
+            'created_by'  => Auth::id(), // Fallback foreign key creator
             'user_id'     => Auth::id(),
-        ]);
+        ];
 
-        // 2. Simpan Log Aktivitas
+        // Hanya isi status jika kolomnya ada di tabel
+        if (Schema::hasColumn('folder_dokumentasi', 'status')) {
+            $data['status'] = 'draft';
+        }
+
+        $folder = FolderDokumentasi::create($data);
+
         if (class_exists(ActivityLog::class)) {
             ActivityLog::create([
                 'user_id'  => Auth::id(),
@@ -105,31 +124,44 @@ class FolderDokumentasiController extends Controller
     }
 
     public function show($id)
-    {
-        $folder = FolderDokumentasi::with([
-            'kegiatan',
-            'creator',
-            'dokumentasi'
-        ])->findOrFail($id);
+{
+    $folder = FolderDokumentasi::with([
+        'kegiatan',
+        'user',
+        'dokumentasi.uploader'
+    ])->findOrFail($id);
 
-        $files = $folder->dokumentasi;
-        $totalFoto = $files->where('tipe_file', 'foto')->count();
+    $files = $folder->dokumentasi;
+    
+    // Hitung jumlah statistik foto & video
+    $totalFoto = $files->where('tipe_file', 'foto')->count();
+    $totalVideo = $files->where('tipe_file', 'video')->count();
 
-       return view('admin.folder.show', compact('folder', 'files', 'totalFoto'));
-    }
+    // Hitung total ukuran file dalam Byte, lalu format ukurannya
+    $totalUkuranBytes = $files->sum('ukuran_file');
+    $totalUkuranFormatted = $this->formatSize($totalUkuranBytes);
 
+    return view('admin.folder.show', compact(
+        'folder', 
+        'files', 
+        'totalFoto', 
+        'totalVideo', 
+        'totalUkuranFormatted'
+    ));
+}
     public function downloadZip(Request $request, $id)
     {
-        $type = $request->query('type', 'all'); // 'all', 'foto', atau 'video'
+        $type = $request->query('type', 'all');
         $folder = FolderDokumentasi::findOrFail($id);
 
-        // Filter dokumentasi berdasarkan tipe jika ditentukan
-        $query = Dokumentasi::where('folder_dokumentasi_id', $id);
+        $query = Dokumentasi::where('folder_id', $id)->orWhere('folder_dokumentasi_id', $id);
+        
         if ($type === 'foto') {
             $query->where('tipe_file', 'foto');
         } elseif ($type === 'video') {
             $query->where('tipe_file', 'video');
         }
+        
         $files = $query->get();
 
         if ($files->isEmpty()) {
@@ -137,13 +169,14 @@ class FolderDokumentasiController extends Controller
         }
 
         $zip = new ZipArchive();
-        $zipFileName = 'Folder_' . \Illuminate\Support\Str::slug($folder->nama_folder) . '_' . $type . '_' . time() . '.zip';
+        $zipFileName = 'Folder_' . Str::slug($folder->nama_folder) . '_' . $type . '_' . time() . '.zip';
         $zipPath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             foreach ($files as $file) {
-                // Pastikan path file sesuai dengan lokasi penyimpanan Anda di storage
-                $filePath = storage_path('app/public/' . $file->path_file);
+                $rawPath = $file->path_file ?? $file->path ?? '';
+                $cleanPath = ltrim(str_replace('public/', '', $rawPath), '/');
+                $filePath = storage_path('app/public/' . $cleanPath);
                 
                 if (file_exists($filePath)) {
                     $zip->addFile($filePath, $file->nama_file ?? basename($filePath));
@@ -152,7 +185,6 @@ class FolderDokumentasiController extends Controller
             $zip->close();
         }
 
-        // Catat log aktivitas jika ada
         if (class_exists(ActivityLog::class)) {
             ActivityLog::create([
                 'user_id'  => Auth::id(),
@@ -161,7 +193,6 @@ class FolderDokumentasiController extends Controller
             ]);
         }
 
-        // Download ZIP lalu hapus file temp setelah dikirim ke browser
         return response()->download($zipPath)->deleteFileAfterSend(true);
     }
 

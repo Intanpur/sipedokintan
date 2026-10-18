@@ -10,11 +10,10 @@
 
 <style>
 :root {
-    --primary-color: #0d9488;
-    --primary-dark: #0f766e;
-    --primary-light: #14b8a6;
+    --primary-color: #0b8a7c;
+    --primary-dark: #086b60;
     --bg-main: #f8fafc;
-    --card-border: rgba(226, 232, 240, 0.8);
+    --card-border: #e2e8f0;
 }
 
 body {
@@ -26,39 +25,38 @@ body {
 .card-modern {
     background: #ffffff;
     border: 1px solid var(--card-border);
-    border-radius: 20px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.03);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
 }
 
 .banner-hero {
-    background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
-    border-radius: 24px;
+    background-color: #0b8a7c;
+    border-radius: 12px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 12px 30px -5px rgba(13, 148, 136, 0.3);
 }
 
 .stat-card {
     background: #ffffff;
     border: 1px solid var(--card-border);
-    border-radius: 18px;
-    padding: 1.25rem;
-    transition: all 0.3s ease;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    transition: all 0.2s ease;
 }
 
 .stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 12px -3px rgba(0, 0, 0, 0.04);
 }
 
 .icon-box {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
+    font-size: 1.2rem;
 }
 
 .table-custom thead th {
@@ -67,110 +65,176 @@ body {
     font-size: 0.75rem;
     text-transform: uppercase;
     font-weight: 700;
-    padding: 1rem 1.25rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid #e2e8f0;
 }
 
 .table-custom tbody td {
-    padding: 1rem 1.25rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid #f1f5f9;
     font-size: 0.875rem;
+    transition: background-color 0.15s ease-in-out;
 }
 
-.btn-action-detail {
-    background-color: #f0fdf4;
+/* EFEK HOVER WARNA ABU-ABU */
+.table-custom tbody tr.table-row-clickable {
+    cursor: pointer;
+}
+
+.table-custom tbody tr.table-row-clickable:hover td {
+    background-color: #f1f5f9 !important;
+}
+
+/* Tombol Aksi Ikon Mata Saja */
+.btn-action-icon {
+    background-color: #ecfdf5;
     color: var(--primary-dark);
-    border: 1px solid #bbf7d0;
-    border-radius: 10px;
-    padding: 6px 14px;
-    font-weight: 600;
-    font-size: 0.813rem;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
 }
 
-.btn-action-detail:hover {
+.btn-action-icon:hover {
     background-color: var(--primary-color);
     color: #ffffff;
 }
 </style>
 
+@php
+    // 1. Ambil semua koleksi dokumentasi dari seluruh kegiatan
+    $allDokumentasi = $kegiatan->flatMap(function($item) {
+        return $item->folder ? $item->folder->dokumentasi : collect();
+    });
+
+    // 2. Hitung statistik variatif (Foto vs Video vs Petugas)
+    $totalFoto = $allDokumentasi->filter(function($doc) {
+        $tipe = strtolower($doc->tipe_file ?? $doc->tipe ?? '');
+        $ext = strtolower(pathinfo($doc->nama_file ?? '', PATHINFO_EXTENSION));
+        return in_array($tipe, ['foto', 'image']) || in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+    })->count();
+
+    $totalVideo = $allDokumentasi->filter(function($doc) {
+        $tipe = strtolower($doc->tipe_file ?? $doc->tipe ?? '');
+        $ext = strtolower(pathinfo($doc->nama_file ?? '', PATHINFO_EXTENSION));
+        return in_array($tipe, ['video', 'vid']) || in_array($ext, ['mp4', 'mov', 'mkv', 'avi', '3gp']);
+    })->count();
+
+    // 3. Hitung total kapasitas file
+    $totalBytes = $allDokumentasi->sum(function($doc) {
+        return (float) ($doc->ukuran_file ?? $doc->ukuran ?? 0);
+    });
+
+    if ($totalBytes >= 1073741824) {
+        $formatUkuran = number_format($totalBytes / 1073741824, 2) . ' GB';
+    } elseif ($totalBytes >= 1048576) {
+        $formatUkuran = number_format($totalBytes / 1048576, 2) . ' MB';
+    } elseif ($totalBytes >= 1024) {
+        $formatUkuran = number_format($totalBytes / 1024, 2) . ' KB';
+    } else {
+        $formatUkuran = $totalBytes > 0 ? number_format($totalBytes, 0) . ' B' : '0 B';
+    }
+
+    // 4. Hitung jumlah petugas unik yang mengunggah
+    $totalPetugasAktif = $kegiatan->pluck('created_by')->unique()->filter()->count();
+@endphp
+
 <div class="container-fluid px-4 py-3">
 
     {{-- Banner Header --}}
-    <div class="banner-hero text-white p-4 p-lg-5 mb-4">
-        <div class="row align-items-center position-relative" style="z-index: 2;">
-            <div class="col-lg-8">
-                <h2 class="fw-extrabold fs-1 mb-2">Monitoring Unggahan & Aktivitas Petugas</h2>
-                <p class="mb-0 text-white-50 fs-6">
-                    Audit Trail & Jejak Aktivitas: Pantau riwayat pengunggahan dan pengunduhan berkas secara akurat tanpa saling menyalahkan.
-                </p>
-            </div>
-            <div class="col-lg-4 text-end d-none d-lg-block">
-                <i class="bi bi-shield-check display-1 text-white opacity-25"></i>
-            </div>
+    <div class="banner-hero text-white py-3 px-4 mb-3">
+        <div class="position-relative" style="z-index: 2;">
+            <h4 class="fw-bold mb-1 fs-5">Monitoring Unggahan & Aktivitas Petugas</h4>
+            <p class="mb-0 text-white-50 fs-7">
+                Pantau rincian dokumentasi media, kapasitas penyimpanan, dan aktivitas petugas secara real-time.
+            </p>
         </div>
     </div>
 
-    {{-- Stat Cards --}}
-    <div class="row g-3 mb-4">
-        {{-- Total Kegiatan --}}
-        <div class="col-12 col-md-4">
+    {{-- Stat Cards Variatif (4 Kolom Kategori) --}}
+    <div class="row g-3 mb-3">
+
+        {{-- Total Foto --}}
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <span class="text-muted fw-bold fs-7 text-uppercase">Total Kegiatan</span>
-                        <h2 class="fw-extrabold fs-2 mt-1 mb-0 text-dark">{{ $totalKegiatan }}</h2>
+                        <span class="text-muted fw-bold fs-7 text-uppercase">Total Foto</span>
+                        <h3 class="fw-bold fs-3 mt-1 mb-0 text-dark">{{ $totalFoto }}</h3>
                     </div>
-                    <div class="icon-box" style="background: #ccfbf1; color: #0f766e;">
-                        <i class="bi bi-collection-fill"></i>
+                    <div class="icon-box" style="background: #fef2f2; color: #dc2626;">
+                        <i class="bi bi-image-fill"></i>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Total Upload --}}
-        <div class="col-12 col-md-4">
+        {{-- Total Video --}}
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <span class="text-muted fw-bold fs-7 text-uppercase">Total Upload</span>
-                        <h2 class="fw-extrabold fs-2 mt-1 mb-0 text-dark">{{ $totalUpload }}</h2>
+                        <span class="text-muted fw-bold fs-7 text-uppercase">Total Video</span>
+                        <h3 class="fw-bold fs-3 mt-1 mb-0 text-dark">{{ $totalVideo }}</h3>
                     </div>
-                    <div class="icon-box" style="background: #dcfce7; color: #15803d;">
-                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                    <div class="icon-box" style="background: #eff6ff; color: #2563eb;">
+                        <i class="bi bi-camera-video-fill"></i>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Total Download --}}
-        <div class="col-12 col-md-4">
+        {{-- Total Kapasitas Penyimpanan --}}
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <span class="text-muted fw-bold fs-7 text-uppercase">Total Download</span>
-                        <h2 class="fw-extrabold fs-2 mt-1 mb-0 text-dark">{{ $totalDownload }}</h2>
+                        <span class="text-muted fw-bold fs-7 text-uppercase">Ukuran Storage</span>
+                        <h3 class="fw-bold fs-3 mt-1 mb-0 text-dark">{{ $formatUkuran }}</h3>
                     </div>
-                    <div class="icon-box" style="background: #e0f2fe; color: #0369a1;">
-                        <i class="bi bi-cloud-arrow-down-fill"></i>
+                    <div class="icon-box" style="background: #f0fdf4; color: #16a34a;">
+                        <i class="bi bi-hdd-stack-fill"></i>
                     </div>
                 </div>
             </div>
         </div>
+
+        {{-- Total Petugas Aktif --}}
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fw-bold fs-7 text-uppercase">Petugas Contributor</span>
+                        <h3 class="fw-bold fs-3 mt-1 mb-0 text-dark">{{ $totalPetugasAktif }}</h3>
+                    </div>
+                    <div class="icon-box" style="background: #fefce8; color: #ca8a04;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     {{-- Main Content Table --}}
     <div class="card card-modern">
-        <div class="p-4 border-bottom">
+        <div class="p-3 border-bottom">
             <div class="row g-3 align-items-center justify-content-between">
                 <div class="col-md-6">
-                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-text me-2 text-success"></i>Tabel Monitoring Aktivitas</h5>
+                    <h6 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-journal-text me-2 text-success"></i>Tabel Monitoring Aktivitas
+                    </h6>
                 </div>
                 <div class="col-md-6">
                     <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
+                        <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px;">
                             <i class="bi bi-search"></i>
                         </span>
-                        <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Cari kegiatan, folder, atau pengunggah..." onkeyup="filterTable()" style="border-radius: 0 12px 12px 0;">
+                        <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Cari kegiatan atau pengunggah..." onkeyup="filterTable()" style="border-radius: 0 8px 8px 0;">
                     </div>
                 </div>
             </div>
@@ -178,60 +242,55 @@ body {
 
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-custom align-middle">
+                <table class="table table-custom align-middle mb-0">
                     <thead>
                         <tr>
-                            <th class="text-center" width="50">No</th>
-                            <th>Nama Kegiatan</th>
-                            <th>Folder</th>
-                            <th>Pengunggah</th>
-                            <th>Role</th>
-                            <th class="text-center">Jumlah File</th>
-                            <th>Upload Terakhir</th>
-                            <th class="text-center" width="100">Aksi</th>
+                            <th class="text-center" width="50">NO</th>
+                            <th>NAMA KEGIATAN</th>
+                            <th>PENGUNGGAH</th>
+                            <th class="text-center">JUMLAH FILE</th>
+                            <th>UPLOAD TERAKHIR</th>
+                            <th class="text-center" width="80">AKSI</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($kegiatan as $item)
-                      @php
-                        $folder = $item->folder; // Mengambil objek folder (hasOne)
-                        $files = $folder ? $folder->dokumentasi : collect(); // Ambil relasi dokumentasi jika folder ada
-                        
-                        $filesCount = $files->count();
-                        $lastFile = $files->sortByDesc('created_at')->first();
-                    @endphp
-                            <tr class="table-row" data-search="{{ strtolower($item->nama_kegiatan . ' ' . ($folder->nama_folder ?? '') . ' ' . ($item->createdBy->name ?? '')) }}">
-                                <td class="text-center fw-bold text-muted">{{ $loop->iteration }}</td>
-                                <td><div class="fw-bold text-dark fs-6">{{ $item->nama_kegiatan }}</div></td>
+                            @php
+                                $folder = $item->folder;
+                                $files = $folder ? $folder->dokumentasi : collect();
+                                $filesCount = $files->count();
+                                $lastFile = $files->sortByDesc('created_at')->first();
+                            @endphp
+                            <tr class="table-row table-row-clickable" 
+                                data-search="{{ strtolower($item->nama_kegiatan . ' ' . ($item->createdBy->name ?? '')) }}"
+                                onclick="window.location.href='{{ route('admin.kegiatan.show', $item->id) }}';"
+                                title="Klik untuk melihat detail">
+                                
+                                <td class="text-center fw-semibold text-muted">{{ $loop->iteration }}</td>
                                 <td>
-                                    <span class="badge bg-light text-primary border fw-semibold">
-                                        <i class="bi bi-folder-fill me-1"></i>{{ $folder->nama_folder ?? '-' }}
-                                    </span>
+                                    <div class="fw-semibold text-dark d-flex align-items-center">
+                                        <i class="bi bi-folder-fill me-2 text-warning fs-6"></i>
+                                        <span>{{ $item->nama_kegiatan }}</span>
+                                    </div>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold text-dark">{{ $item->createdBy->name ?? '-' }}</div>
-                                    <small class="text-muted font-monospace">{{ $item->createdBy->id_user ?? $item->createdBy->username ?? '-' }}</small>
-                                </td>
-                                <td>
-                                    <span class="badge bg-info text-dark fw-bold text-capitalize">
-                                        {{ $item->createdBy->role ?? 'Petugas' }}
-                                    </span>
+                                    <span class="fw-medium text-dark">{{ $item->createdBy->name ?? '-' }}</span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary rounded-pill px-3">{{ $filesCount }} File</span>
+                                    <span class="badge bg-secondary rounded-pill px-2 py-1">{{ $filesCount }} File</span>
                                 </td>
-                                <td class="text-secondary font-monospace fs-7">
+                                <td class="text-secondary fs-7">
                                     {{ $lastFile ? \Carbon\Carbon::parse($lastFile->created_at)->format('d M Y H:i') : '-' }}
                                 </td>
-                                <td class="text-center">
-                                    <a href="{{ route('admin.kegiatan.show', $item->id) }}" class="btn btn-action-detail text-nowrap">
-                                        <i class="bi bi-eye-fill me-1"></i> Detail
+                                <td class="text-center" onclick="event.stopPropagation();">
+                                    <a href="{{ route('admin.kegiatan.show', $item->id) }}" class="btn-action-icon" title="Lihat Detail">
+                                        <i class="bi bi-eye-fill"></i>
                                     </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="6" class="text-center py-5 text-muted">
                                     <i class="bi bi-inbox display-6 d-block mb-2"></i>
                                     Belum ada data kegiatan & aktivitas log.
                                 </td>

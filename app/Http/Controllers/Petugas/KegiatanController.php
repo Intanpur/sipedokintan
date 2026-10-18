@@ -16,14 +16,17 @@ use App\Helpers\LogHelper;
 class KegiatanController extends Controller
 {
     /**
-     * Daftar kegiatan milik petugas yang sedang login.
+     * Tampilkan SEMUA kegiatan (agar bisa diakses oleh seluruh petugas).
+     * Hanya kegiatan yang masih memiliki folder yang ditampilkan,
+     * sehingga kegiatan yang foldernya sudah dihapus pimpinan tidak
+     * menghasilkan link 404.
      */
     public function index()
     {
-        $kegiatan = Kegiatan::where('created_by', Auth::id())
-            ->with(['folder' => function ($query) {
+        $kegiatan = Kegiatan::with(['creator', 'folder' => function ($query) {
                 $query->withCount('dokumentasi as files_count');
             }])
+            ->whereHas('folder')
             ->latest()
             ->get();
 
@@ -44,7 +47,7 @@ class KegiatanController extends Controller
     }
 
     /**
-     * Simpan kegiatan.
+     * Simpan kegiatan baru.
      */
     public function store(Request $request)
     {
@@ -57,7 +60,7 @@ class KegiatanController extends Controller
             'deskripsi'        => 'nullable|string',
         ]);
 
-        $kegiatan = DB::transaction(function () use ($request) {
+        [$kegiatan, $folder] = DB::transaction(function () use ($request) {
             $kegiatan = Kegiatan::create([
                 'nama_kegiatan'    => $request->nama_kegiatan,
                 'lokasi'           => $request->lokasi,
@@ -65,10 +68,10 @@ class KegiatanController extends Controller
                 'waktu_mulai'      => $request->waktu_mulai,
                 'pimpinan_id'      => $request->pimpinan_id,
                 'deskripsi'        => $request->deskripsi,
-                'created_by'       => Auth::id(),
+                'created_by'       => Auth::id(), // Petugas A (Pembuat Pertama)
             ]);
 
-            FolderDokumentasi::create([
+            $folder = FolderDokumentasi::create([
                 'kegiatan_id' => $kegiatan->id,
                 'created_by'  => Auth::id(),
                 'nama_folder' => $kegiatan->nama_kegiatan,
@@ -76,28 +79,28 @@ class KegiatanController extends Controller
                 'total_video' => 0,
             ]);
 
-            return $kegiatan;
+            return [$kegiatan, $folder];
         });
 
-        // REKAM LOG AKTIVITAS: MEMBUAT KEGIATAN
+        // REKAM LOG AKTIVITAS
         LogHelper::record(
             'upload',
             null,
             'Membuat kegiatan liputan baru: ' . $kegiatan->nama_kegiatan . ' di ' . $kegiatan->lokasi
         );
 
+        // Route folder.show membutuhkan ID FOLDER, bukan ID kegiatan.
         return redirect()
-            ->route('petugas.folder.show', $kegiatan->id)
+            ->route('petugas.folder.show', $folder->id)
             ->with('success', 'Kegiatan berhasil dibuat.');
     }
 
     /**
-     * Detail kegiatan.
+     * Detail kegiatan (Bisa dibuka oleh petugas mana saja).
      */
     public function show($id)
     {
-        $kegiatan = Kegiatan::where('created_by', Auth::id())
-            ->findOrFail($id);
+        $kegiatan = Kegiatan::findOrFail($id);
 
         $folder = FolderDokumentasi::where('kegiatan_id', $kegiatan->id)->first();
 
@@ -117,12 +120,11 @@ class KegiatanController extends Controller
     }
 
     /**
-     * Upload banyak foto/video langsung dari Detail Kegiatan.
+     * Upload banyak foto/video (Semua petugas bisa upload ke folder ini).
      */
     public function uploadDokumentasi(Request $request, $id)
     {
-        $kegiatan = Kegiatan::where('created_by', Auth::id())
-            ->findOrFail($id);
+        $kegiatan = Kegiatan::findOrFail($id);
 
         $request->validate([
             'files' => 'required|array|min:1',
@@ -167,6 +169,7 @@ class KegiatanController extends Controller
 
             $path = $file->store('dokumentasi/' . $kegiatan->id, 'public');
 
+            // TERCATAT: uploaded_by menyimpan ID petugas yang mengunggah (Petugas A/B/C)
             $doc = Dokumentasi::create([
                 'folder_id'      => $folder->id,
                 'uploaded_by'    => Auth::id(),
@@ -178,7 +181,7 @@ class KegiatanController extends Controller
                 'uploaded_at'    => now(),
             ]);
 
-            // REKAM LOG AKTIVITAS: UPLOAD DOKUMENTASI
+            // REKAM LOG AKTIVITAS
             LogHelper::record(
                 'upload',
                 $doc->id,
@@ -191,6 +194,9 @@ class KegiatanController extends Controller
             'total_video' => Dokumentasi::where('folder_id', $folder->id)->where('tipe_file', 'video')->count(),
         ]);
 
+        // Perbarui timestamp kegiatan agar naik ke urutan teratas
+        $kegiatan->touch();
+
         return redirect()
             ->route('petugas.kegiatan.show', $kegiatan->id)
             ->with('success', $jumlahFoto . ' foto dan ' . $jumlahVideo . ' video berhasil diupload.');
@@ -201,8 +207,7 @@ class KegiatanController extends Controller
      */
     public function edit($id)
     {
-        $kegiatan = Kegiatan::where('created_by', Auth::id())
-            ->findOrFail($id);
+        $kegiatan = Kegiatan::findOrFail($id);
 
         return view('petugas.kegiatan.edit', compact('kegiatan'));
     }
@@ -221,12 +226,11 @@ class KegiatanController extends Controller
             'deskripsi'        => 'nullable|string',
         ]);
 
-        $kegiatan = Kegiatan::where('created_by', Auth::id())
-            ->findOrFail($id);
+        $kegiatan = Kegiatan::findOrFail($id);
 
         $namaLama = $kegiatan->nama_kegiatan;
 
-        // Update kegiatan
+        // Update data kegiatan
         $kegiatan->update([
             'nama_kegiatan'    => $request->nama_kegiatan,
             'lokasi'           => $request->lokasi ?? $kegiatan->lokasi,
@@ -236,7 +240,7 @@ class KegiatanController extends Controller
             'deskripsi'        => $request->deskripsi ?? $kegiatan->deskripsi,
         ]);
 
-        // SINKRONISASI: Update nama folder terkait jika ada
+        // Synchronize nama folder
         $folder = FolderDokumentasi::where('kegiatan_id', $kegiatan->id)->first();
         if ($folder) {
             $folder->update([
@@ -244,7 +248,7 @@ class KegiatanController extends Controller
             ]);
         }
 
-        // REKAM LOG AKTIVITAS: UPDATE KEGIATAN
+        // REKAM LOG AKTIVITAS
         LogHelper::record(
             'edit_upload',
             null,
@@ -255,13 +259,11 @@ class KegiatanController extends Controller
     }
 
     /**
-     * Hapus kegiatan.
+     * Hapus kegiatan beserta isinya.
      */
     public function destroy($id)
     {
-        $kegiatan = Kegiatan::where('created_by', Auth::id())
-            ->with('folder.dokumentasi')
-            ->findOrFail($id);
+        $kegiatan = Kegiatan::with('folder.dokumentasi')->findOrFail($id);
 
         $namaKegiatan = $kegiatan->nama_kegiatan;
 
@@ -271,14 +273,14 @@ class KegiatanController extends Controller
                     Storage::disk('public')->delete($doc->path_file);
                 }
             }
-            
+
             $kegiatan->folder->dokumentasi()->delete();
             $kegiatan->folder->delete();
         }
 
         $kegiatan->delete();
 
-        // REKAM LOG AKTIVITAS: HAPUS KEGIATAN
+        // REKAM LOG AKTIVITAS
         LogHelper::record(
             'archive',
             null,

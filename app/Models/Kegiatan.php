@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough; // Impor HasManyThrough
 use App\Models\User;
 use App\Models\FolderDokumentasi;
+use App\Models\Dokumentasi; // Impor Dokumentasi
 use App\Models\Notification;
 
 class Kegiatan extends Model
@@ -66,10 +68,27 @@ class Kegiatan extends Model
     {
         return $this->hasMany(Notification::class);
     }
-    // Tambahkan jika model Catatan/Revisi dipisah
-public function catatan()
-{
-    // Sesuaikan nama model target relasimu (misal Catatan ::class atau Revisi ::class)
-    return $this->hasMany(\App\Models\Catatan::class, 'kegiatan_id');
-}
+
+    /**
+     * Catatan / Revisi kegiatan
+     */
+    public function catatan(): HasMany
+    {
+        return $this->hasMany(\App\Models\Catatan::class, 'kegiatan_id');
+    }
+
+    /**
+     * Dokumentasi (Foto & Video) lewat FolderDokumentasi
+     */
+    public function dokumentasi(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Dokumentasi::class, 
+            FolderDokumentasi::class, 
+            'kegiatan_id', // Foreign key di tabel folder_dokumentasi
+            'folder_id',   // Foreign key di tabel dokumentasi
+            'id',          // Local key di tabel kegiatan
+            'id'           // Local key di tabel folder_dokumentasi
+        );
+    }
 }

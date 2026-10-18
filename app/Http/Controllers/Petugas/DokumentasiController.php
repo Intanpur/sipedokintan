@@ -21,71 +21,83 @@ class DokumentasiController extends Controller
         return view('petugas.unggahdokumentasi', compact('folder'));
     }
 
+    public function store(Request $request, $id)
+    {
+        $folder = FolderDokumentasi::findOrFail($id);
 
-public function store(Request $request, $id)
-{
-    $folder = FolderDokumentasi::findOrFail($id);
+        // Mendukung input nama array 'files' (dari modal show) atau 'file'
+        $uploadedFiles = $request->file('files') ?? $request->file('file');
 
-    // Mendukung input nama array 'files' (dari modal show) atau 'file'
-    $uploadedFiles = $request->file('files') ?? $request->file('file');
+        $request->validate([
+            'files.*' => 'nullable|mimes:jpg,jpeg,png,webp,mp4,mov,avi|max:102400',
+            'file.*'  => 'nullable|mimes:jpg,jpeg,png,webp,mp4,mov,avi|max:102400',
+        ]);
 
-    $request->validate([
-        'files.*' => 'nullable|mimes:jpg,jpeg,png,webp,mp4,mov,avi|max:102400',
-        'file.*'  => 'nullable|mimes:jpg,jpeg,png,webp,mp4,mov,avi|max:102400',
-    ]);
+        if ($uploadedFiles) {
+            foreach ($uploadedFiles as $file) {
+                $path = $file->store('dokumentasi', 'public');
 
-    if ($uploadedFiles) {
-        foreach ($uploadedFiles as $file) {
-            $path = $file->store('dokumentasi', 'public');
+                $ext = strtolower($file->getClientOriginalExtension());
 
-            $ext = strtolower($file->getClientOriginalExtension());
+                $tipe = in_array($ext, ['mp4', 'mov', 'avi']) ? 'video' : 'foto';
 
-            $tipe = in_array($ext, ['mp4', 'mov', 'avi']) ? 'video' : 'foto';
+                $doc = Dokumentasi::create([
+                    'folder_id'      => $folder->id,
+                    'uploaded_by'    => Auth::id(),
+                    'tipe_file'      => $tipe,
+                    'nama_file'      => $file->getClientOriginalName(),
+                    'path_file'      => $path,
+                    'ukuran_file'    => $file->getSize(),
+                    'status_progres' => 'pending'
+                ]);
 
-            $doc = Dokumentasi::create([
-                'folder_id'      => $folder->id,
-                'uploaded_by'    => Auth::id(),
-                'tipe_file'      => $tipe,
-                'nama_file'      => $file->getClientOriginalName(),
-                'path_file'      => $path,
-                'ukuran_file'    => $file->getSize(),
-                'status_progres' => 'pending'
-            ]);
+                if ($tipe == 'video') {
+                    $folder->increment('total_video');
+                } else {
+                    $folder->increment('total_foto');
+                }
 
-            if ($tipe == 'video') {
-                $folder->increment('total_video');
-            } else {
-                $folder->increment('total_foto');
+                // REKAM LOG AKTIVITAS: UPLOAD FILE
+                LogHelper::record(
+                    'upload',
+                    $doc->id,
+                    'Mengunggah file ' . $file->getClientOriginalName() . ' ke folder ' . $folder->nama_folder
+                );
             }
 
-            // REKAM LOG AKTIVITAS: UPLOAD FILE
-            LogHelper::record(
-                'upload',
-                $doc->id,
-                'Mengunggah file ' . $file->getClientOriginalName() . ' ke folder ' . $folder->nama_folder
-            );
+            // Paksa update timestamp folder & kegiatan terkait agar naik ke No 1
+            $folder->touch();
+            if ($folder->kegiatan) {
+                $folder->kegiatan->touch();
+            }
         }
-    }
 
-    // OTOMATIS BUAT DISPOSISI AGAR LANGSUNG MASUK MENU KURASI PIMPINAN
-    $pimpinanId = $folder->kegiatan->pimpinan_id ?? null;
-    if ($pimpinanId) {
-        DisposisiPimpinan::firstOrCreate(
-            [
+        // OTOMATIS BUAT DISPOSISI AGAR LANGSUNG MASUK MENU KURASI PIMPINAN
+        // OTOMATIS RESET STATUS DISPOSISI KE 'pending' SAAT PETUGAS UPLOAD FILE BARU
+        $pimpinanId = $folder->kegiatan->pimpinan_id ?? null;
+
+        if ($pimpinanId) {
+            $disposisi = DisposisiPimpinan::firstOrNew([
                 'folder_id'   => $folder->id,
                 'pimpinan_id' => $pimpinanId,
-            ],
-            [
-                'token'         => Str::random(40),
-                'status_review' => 'pending',
-            ]
-        );
+            ]);
+
+            // Kolom 'token' wajib diisi. Dibuat sekali saja agar token lama
+            // tidak berubah ketika disposisi di-reset oleh upload berikutnya.
+            if (empty($disposisi->token)) {
+                $disposisi->token = Str::random(32);
+            }
+
+            // Paksa kembali ke 'pending' agar tombol berubah jadi hijau lagi
+            $disposisi->status_review = 'pending';
+            $disposisi->save();
+        }
+
+        return redirect()
+            ->route('petugas.folder.show', $folder->id)
+            ->with('success', 'Dokumentasi berhasil diupload');
     }
 
-    return redirect()
-        ->route('petugas.folder.show', $folder->id)
-        ->with('success', 'Dokumentasi berhasil diupload');
-}
     /**
      * Rename nama file dokumentasi.
      */
@@ -101,6 +113,14 @@ public function store(Request $request, $id)
         $dok->update([
             'nama_file' => $request->nama_file,
         ]);
+
+        // Update timestamp folder & kegiatan saat edit nama file
+        if ($dok->folder) {
+            $dok->folder->touch();
+            if ($dok->folder->kegiatan) {
+                $dok->folder->kegiatan->touch();
+            }
+        }
 
         // REKAM LOG AKTIVITAS: UBAH NAMA FILE
         LogHelper::record(
@@ -155,6 +175,12 @@ public function store(Request $request, $id)
             } else {
                 $dok->folder->decrement('total_foto');
             }
+
+            // Update timestamp folder & kegiatan saat file dihapus
+            $dok->folder->touch();
+            if ($dok->folder->kegiatan) {
+                $dok->folder->kegiatan->touch();
+            }
         }
 
         // REKAM LOG AKTIVITAS: HAPUS FILE
@@ -170,29 +196,30 @@ public function store(Request $request, $id)
             ->route('petugas.folder.show', $folderId)
             ->with('success', 'Dokumentasi berhasil dihapus');
     }
+
     public function shareSingleFileToPimpinan(Request $request, $id)
-{
-    $request->validate([
-        'pimpinan_id' => 'required|exists:users,id',
-    ]);
+    {
+        $request->validate([
+            'pimpinan_id' => 'required|exists:users,id',
+        ]);
 
-    $file = Dokumentasi::findOrFail($id);
+        $file = Dokumentasi::findOrFail($id);
 
-    // Buat record disposisi khusus agar file terlihat oleh pimpinan terpilih
-    DisposisiPimpinan::create([
-        'folder_id'     => $file->folder_id,
-        'pimpinan_id'   => $request->pimpinan_id,
-        'token'         => Str::random(32),
-        'status_review' => 'pending',
-    ]);
+        // Buat record disposisi khusus agar file terlihat oleh pimpinan terpilih
+        DisposisiPimpinan::create([
+            'folder_id'     => $file->folder_id,
+            'pimpinan_id'   => $request->pimpinan_id,
+            'token'         => Str::random(32),
+            'status_review' => 'pending',
+        ]);
 
-    // Rekam Log Aktivitas
-    LogHelper::record(
-        'share',
-        $file->id,
-        'Petugas membagikan file susulan (' . $file->nama_file . ') ke Pimpinan.'
-    );
+        // Rekam Log Aktivitas
+        LogHelper::record(
+            'share',
+            $file->id,
+            'Petugas membagikan file susulan (' . $file->nama_file . ') ke Pimpinan.'
+        );
 
-    return back()->with('success', 'File ' . $file->nama_file . ' berhasil dibagikan ke Pimpinan!');
-}
+        return back()->with('success', 'File ' . $file->nama_file . ' berhasil dibagikan ke Pimpinan!');
+    }
 }

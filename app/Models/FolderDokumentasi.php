@@ -6,13 +6,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\DisposisiPimpinan; // <-- Import model yang benar di sini
+use App\Models\DisposisiPimpinan;
 
 class FolderDokumentasi extends Model
 {
     use HasFactory;
 
     protected $table = 'folder_dokumentasi';
+
+    /**
+     * Otomatis memperbarui kolom updated_at pada model Kegiatan 
+     * setiap kali FolderDokumentasi diubah atau ditambahkan.
+     */
+    protected $touches = ['kegiatan'];
 
     protected $fillable = [
         'kegiatan_id',
@@ -52,13 +58,12 @@ class FolderDokumentasi extends Model
 
     public function disposisi(): HasMany
     {
-        // Diarahkan ke DisposisiPimpinan
         return $this->hasMany(DisposisiPimpinan::class, 'folder_id');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | RELASI USER / CREATOR
+    | RELASI USER / CREATOR / UPLOADER
     |--------------------------------------------------------------------------
     */
 
@@ -68,6 +73,14 @@ class FolderDokumentasi extends Model
     }
 
     public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Relasi uploader untuk eager loading di Controller
+     */
+    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }

@@ -81,9 +81,14 @@ class DashboardController extends Controller
     }
     /**
      * Menampilkan Tampilan Proses Editing
+   /**
+     * Menampilkan Tampilan Proses Editing
      */
-    public function prosesEditing()
+    public function prosesEditing(Request $request) // <-- Tambahkan Request $request
     {
+        // Tangkap parameter folder_id dari URL
+        $selectedFolderId = $request->query('folder_id');
+
         $folders = FolderDokumentasi::with(['kegiatan', 'dokumentasi'])
             ->whereHas('dokumentasi', function($q) {
                 $q->whereIn('status', ['dipilih', 'editing', 'selesai']);
@@ -91,6 +96,7 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        return view('editor.proses_editing', compact('folders'));
+        // Kirim $selectedFolderId ke view
+        return view('editor.proses_editing', compact('folders', 'selectedFolderId'));
     }
 }
