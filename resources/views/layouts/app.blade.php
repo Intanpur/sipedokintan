@@ -7,7 +7,7 @@
 
     <title>@yield('title', 'SIPEDOK')</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('assets/images/logo-sipedok.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/logo_fix_sipedok.jpg') }}">
 
     <!-- BOOTSTRAP 5 & ICONS -->
     <link
