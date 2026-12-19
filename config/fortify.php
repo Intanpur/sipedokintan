@@ -162,7 +162,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), // Dinonaktifkan: akun hanya dibuat oleh Admin
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),

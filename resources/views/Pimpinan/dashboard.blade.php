@@ -385,7 +385,7 @@
                                     <li>
                                         <button type="button"
                                                 class="dropdown-item text-danger py-2"
-                                                onclick="eksekusiHapus('{{ $k->id }}', '{{ addslashes($k->nama_kegiatan) }}')">
+                                                onclick="eksekusiHapus({{ (int) $k->id }}, @js($k->nama_kegiatan))">
                                             <i class="bi bi-trash me-2"></i>Hapus
                                         </button>
                                     </li>

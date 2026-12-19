@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Kurasi Dokumentasi Pimpinan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
@@ -17,10 +18,11 @@
                 <div class="alert alert-success">{{ session('success') }}</div>
             @endif
 
+            {{-- Form kurasi utama. Form hapus diletakkan di luar form ini (form tidak boleh bersarang). --}}
             <form action="{{ route('pimpinan.kurasi.submit', $disposisi->token) }}" method="POST">
                 @csrf
                 <p class="text-muted">Pilih file foto/video mentah yang ingin diteruskan ke Tim Editor:</p>
-                
+
                 <div class="row g-3 mb-4">
                     @foreach($files as $file)
                         <div class="col-md-4">
@@ -30,10 +32,9 @@
                                         📄 <strong>{{ $file->nama_file }}</strong>
                                     </div>
                                     <div class="d-flex justify-content-center gap-2 mb-3">
-                                        <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <a href="{{ route('pimpinan.kurasi.wa.file', [$disposisi->token, $file->id]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info">
                                             👁 Preview File
                                         </a>
-                                        <!-- Penambahan Fitur Hapus -->
                                         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapus{{ $file->id }}">
                                             🗑️ Hapus
                                         </button>
@@ -47,35 +48,12 @@
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Modal Konfirmasi Hapus (Ditaruh di dalam loop agar id unik) -->
-                        <div class="modal fade" id="modalHapus{{ $file->id }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Hapus Berkas</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body text-start">
-                                        Apakah Anda yakin ingin menghapus file <strong>{{ $file->nama_file }}</strong>?
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                                        <form action="{{ route('pimpinan.kurasi.destroy', [$disposisi->token, $file->id]) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">Ya, Hapus</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     @endforeach
                 </div>
 
                 <div class="mb-3">
                     <label for="catatan_pimpinan" class="form-label fw-bold">Catatan / Catatan Instruksi untuk Editor:</label>
-                    <textarea name="catatan_pimpinan" id="catatan_pimpinan" class="form-control" rows="3" placeholder="Contoh: Tolong potong bagian menit ke-2 dan beri watermark logo official."></textarea>
+                    <textarea name="catatan_pimpinan" id="catatan_pimpinan" class="form-control" rows="3" maxlength="5000" placeholder="Contoh: Tolong potong bagian menit ke-2 dan beri watermark logo official."></textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 btn-lg">
@@ -86,7 +64,31 @@
     </div>
 </div>
 
-<!-- Script Bootstrap ditambahkan di bawah agar Modal Hapus dapat berfungsi -->
+{{-- Modal konfirmasi hapus: satu form per file, di luar form kurasi. --}}
+@foreach($files as $file)
+    <div class="modal fade" id="modalHapus{{ $file->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Hapus Berkas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    Apakah Anda yakin ingin menghapus file <strong>{{ $file->nama_file }}</strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <form action="{{ route('pimpinan.kurasi.wa.destroyFile', [$disposisi->token, $file->id]) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm">Ya, Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endforeach
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

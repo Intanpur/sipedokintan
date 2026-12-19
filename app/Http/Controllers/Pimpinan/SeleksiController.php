@@ -120,7 +120,13 @@ class SeleksiController extends Controller
         // Pastikan folder milik pimpinan yang login (404 jika bukan).
         $folder = $this->folderMilikPimpinan($pimpinanId)->findOrFail($id);
 
-        $selectedFileIds = $request->input('selected_files', []);
+        $validated = $request->validate([
+            'selected_files'   => 'nullable|array',
+            'selected_files.*' => 'required|integer',
+            'catatan_pimpinan' => 'nullable|string|max:5000',
+        ]);
+
+        $selectedFileIds = array_map('intval', $validated['selected_files'] ?? []);
 
         // 1. Update file yang tidak dicentang/dipilih
         Dokumentasi::where('folder_id', $folder->id)

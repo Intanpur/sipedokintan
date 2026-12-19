@@ -251,8 +251,8 @@ class DashboardController extends Controller
         foreach ($filePaths as $path) {
             $normalizedPath = preg_replace('#^public/#', '', $path);
 
-            if (Storage::disk('public')->exists($normalizedPath)) {
-                Storage::disk('public')->delete($normalizedPath);
+            if (\App\Support\MediaAccess::exists($normalizedPath)) {
+                \App\Support\MediaAccess::deleteFile($normalizedPath);
             }
         }
 
@@ -323,8 +323,8 @@ class DashboardController extends Controller
         foreach (array_unique($filePaths) as $path) {
             $normalizedPath = preg_replace('#^public/#', '', $path);
 
-            if (Storage::disk('public')->exists($normalizedPath)) {
-                Storage::disk('public')->delete($normalizedPath);
+            if (\App\Support\MediaAccess::exists($normalizedPath)) {
+                \App\Support\MediaAccess::deleteFile($normalizedPath);
             }
         }
 

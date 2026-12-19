@@ -273,7 +273,7 @@
     @forelse($dokumentasi as $doc)
         @php
             $isFoto = $doc->tipe_file === 'foto';
-            $fileUrl = asset('storage/' . $doc->path_file);
+            $fileUrl = route('media.file', $doc->id);
             $fileSizeFormatted = number_format($doc->ukuran_file / 1024, 2) . ' KB';
             $uploadDate = $doc->uploaded_at ? \Carbon\Carbon::parse($doc->uploaded_at) : null;
         @endphp
@@ -377,7 +377,7 @@
             @forelse($dokumentasi as $doc)
                 @php
                     $isFoto = $doc->tipe_file === 'foto';
-                    $fileUrl = asset('storage/' . $doc->path_file);
+                    $fileUrl = route('media.file', $doc->id);
                     $fileSizeFormatted = number_format($doc->ukuran_file / 1024, 2) . ' KB';
                     $uploadDate = $doc->uploaded_at ? \Carbon\Carbon::parse($doc->uploaded_at) : null;
                 @endphp

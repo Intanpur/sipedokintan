@@ -32,4 +32,8 @@ return [
         'token' => env('FONNTE_TOKEN'),
     ],
 
+    'kurasi' => [
+        'token_ttl_days' => (int) env('KURASI_TOKEN_TTL_DAYS', 14),
+    ],
+
 ];

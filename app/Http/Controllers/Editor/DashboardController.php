@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Editor;
 use App\Http\Controllers\Controller;
 use App\Models\FolderDokumentasi;
 use App\Models\Dokumentasi;
+use App\Support\MediaAccess;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use ZipArchive;
 
 class DashboardController extends Controller
@@ -49,20 +50,22 @@ class DashboardController extends Controller
         }
 
         $zip = new ZipArchive;
-        $zipFileName = 'BAHAN_EDIT_' . str_replace(' ', '_', preg_replace('/[^A-Za-z0-9\-]/', '', $folder->nama_folder)) . '_' . time() . '.zip';
-        
-        $tempDir = storage_path('app/public/temp');
+        $zipFileName = 'BAHAN_EDIT_' . str_replace(' ', '_', preg_replace('/[^A-Za-z0-9\-]/', '', $folder->nama_folder)) . '_' . time() . '_' . Str::random(8) . '.zip';
+
+        // ZIP sementara disimpan di folder PRIVAT (bukan storage publik) agar tidak bisa diakses via URL.
+        $tempDir = storage_path('app/private/tmp');
         if (!file_exists($tempDir)) {
             mkdir($tempDir, 0755, true);
         }
 
-        $zipPath = $tempDir . '/' . $zipFileName;
+        $zipPath = $tempDir . DIRECTORY_SEPARATOR . $zipFileName;
 
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
             foreach ($files as $file) {
-                if (Storage::disk('public')->exists($file->path_file)) {
-                    $absolutePath = Storage::disk('public')->path($file->path_file);
-                    $zip->addFile($absolutePath, basename($file->path_file));
+                $absolutePath = MediaAccess::physicalPath($file->path_file);
+
+                if ($absolutePath !== null) {
+                    $zip->addFile($absolutePath, basename($absolutePath));
                 }
             }
             $zip->close();

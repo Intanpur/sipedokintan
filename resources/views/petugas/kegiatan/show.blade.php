@@ -363,7 +363,7 @@
                                     @if($isFoto)
 
                                         <img
-                                            src="{{ asset('storage/' . $doc->path_file) }}"
+                                            src="{{ route('media.file', $doc->id) }}"
                                             alt="{{ $doc->nama_file }}"
                                             class="img-fluid"
                                             style="width:100%; height:100%; object-fit:cover;"

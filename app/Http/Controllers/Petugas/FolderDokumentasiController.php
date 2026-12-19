@@ -9,10 +9,12 @@ use App\Models\User;
 use App\Models\DisposisiPimpinan;
 use App\Services\FonnteService;
 use App\Helpers\LogHelper;
+use App\Support\MediaAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class FolderDokumentasiController extends Controller
 {
@@ -168,78 +170,13 @@ class FolderDokumentasiController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | UPLOAD MULTIPLE FILE
-    |--------------------------------------------------------------------------
-    */
-    public function upload(Request $request, $folderId)
-    {
-        $request->validate([
-            'files' => 'required|array|min:1',
-            'files.*' => [
-                'required',
-                'file',
-                'mimes:jpg,jpeg,png,gif,webp,mp4,mov,avi,mkv,webm',
-                'max:512000',
-            ],
-        ]);
-
-        $folder = FolderDokumentasi::findOrFail($folderId);
-
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-
-                $path = $file->store(
-                    'dokumentasi',
-                    'public'
-                );
-
-                $tipe = str_contains(
-                    $file->getMimeType(),
-                    'video'
-                )
-                    ? 'video'
-                    : 'foto';
-
-                $dokumentasi = Dokumentasi::create([
-                    'folder_id'   => $folder->id,
-                    'nama_file'   => $file->getClientOriginalName(),
-                    'path_file'   => $path,
-                    'tipe_file'   => $tipe,
-                    'ukuran_file' => $file->getSize(),
-                    'uploaded_at' => now(),
-                    'uploaded_by' => Auth::id(),
-                ]);
-
-                LogHelper::record(
-                    'upload',
-                    $dokumentasi->id,
-                    'Mengunggah file ' .
-                    $file->getClientOriginalName() .
-                    ' ke folder ' .
-                    $folder->nama_folder
-                );
-            }
-        }
-
-        return redirect()
-            ->route(
-                'petugas.folder.show',
-                ['folder' => $folder->id]
-            )
-            ->with(
-                'success',
-                'Dokumentasi berhasil diunggah.'
-            );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
     | RENAME FOLDER
     |--------------------------------------------------------------------------
     */
     public function update(Request $request, $folderId)
     {
         $folder = FolderDokumentasi::findOrFail($folderId);
+        $this->authorize('update', $folder);
 
         $request->validate([
             'nama_folder' => 'required|string|max:255',
@@ -280,6 +217,7 @@ class FolderDokumentasiController extends Controller
     public function destroy($folderId)
     {
         $folder = FolderDokumentasi::findOrFail($folderId);
+        $this->authorize('delete', $folder);
 
         $dokumentasi = Dokumentasi::where(
             'folder_id',
@@ -290,11 +228,11 @@ class FolderDokumentasiController extends Controller
 
             if (
                 $file->path_file &&
-                Storage::disk('public')->exists(
+                \App\Support\MediaAccess::exists(
                     $file->path_file
                 )
             ) {
-                Storage::disk('public')->delete(
+                \App\Support\MediaAccess::deleteFile(
                     $file->path_file
                 );
             }
@@ -334,20 +272,9 @@ class FolderDokumentasiController extends Controller
     {
         $dokumentasi = Dokumentasi::findOrFail($id);
 
-        $disk = Storage::disk('public');
+        $path = MediaAccess::physicalPath($dokumentasi->path_file);
 
-        if (
-            !$dokumentasi->path_file ||
-            !$disk->exists($dokumentasi->path_file)
-        ) {
-            abort(404, 'File tidak ditemukan.');
-        }
-
-        $path = $disk->path(
-            $dokumentasi->path_file
-        );
-
-        if (!file_exists($path)) {
+        if ($path === null) {
             abort(404, 'File fisik tidak ditemukan.');
         }
 
@@ -370,12 +297,9 @@ class FolderDokumentasiController extends Controller
     {
         $dokumentasi = Dokumentasi::findOrFail($id);
 
-        $disk = Storage::disk('public');
+        $path = MediaAccess::physicalPath($dokumentasi->path_file);
 
-        if (
-            !$dokumentasi->path_file ||
-            !$disk->exists($dokumentasi->path_file)
-        ) {
+        if ($path === null) {
             abort(404, 'File tidak ditemukan.');
         }
 
@@ -387,10 +311,8 @@ class FolderDokumentasiController extends Controller
         );
 
         return response()->download(
-            $disk->path(
-                $dokumentasi->path_file
-            ),
-            $dokumentasi->nama_file
+            $path,
+            basename($dokumentasi->nama_file ?: $path)
         );
     }
 
@@ -399,6 +321,7 @@ class FolderDokumentasiController extends Controller
 public function renameFile(Request $request, $id)
 {
     $dokumentasi = Dokumentasi::findOrFail($id);
+    $this->authorize('rename', $dokumentasi);
 
     $request->validate([
         'nama_file' => [
@@ -465,17 +388,18 @@ public function renameFile(Request $request, $id)
     public function destroyFile($id)
     {
         $dokumentasi = Dokumentasi::findOrFail($id);
+        $this->authorize('delete', $dokumentasi);
 
         $folderId = $dokumentasi->folder_id;
         $namaFile = $dokumentasi->nama_file;
 
         if (
             $dokumentasi->path_file &&
-            Storage::disk('public')->exists(
+            \App\Support\MediaAccess::exists(
                 $dokumentasi->path_file
             )
         ) {
-            Storage::disk('public')->delete(
+            \App\Support\MediaAccess::deleteFile(
                 $dokumentasi->path_file
             );
         }
@@ -509,7 +433,10 @@ public function renameFile(Request $request, $id)
         $folderId
     ) {
         $request->validate([
-            'pimpinan_id' => 'required|exists:users,id',
+            'pimpinan_id' => [
+                'required',
+                Rule::exists('users', 'id')->where('role', 'pimpinan'),
+            ],
         ]);
 
         $folder = FolderDokumentasi::with(
@@ -533,8 +460,9 @@ public function renameFile(Request $request, $id)
                 'pimpinan_id' => $pimpinan->id,
             ],
             [
-                'token'         => $token,
-                'status_review' => 'pending',
+                'token'            => $token,
+                'token_expires_at' => \App\Models\DisposisiPimpinan::newTokenExpiry(),
+                'status_review'    => 'pending',
             ]
         );
 
