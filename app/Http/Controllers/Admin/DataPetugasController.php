@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class DataPetugasController extends Controller
@@ -37,7 +38,7 @@ class DataPetugasController extends Controller
         $request->validate([
             'nama'      => 'required|string|max:255',
             'username'  => 'required|string|max:100',
-            'password'  => 'required|min:6',
+            'password'  => 'required|string|min:8',
             'role'      => 'required|in:admin,petugas,pimpinan,editor',
             'is_active' => 'required|in:0,1',
             'no_hp'     => 'nullable|string|max:20',
@@ -92,8 +93,15 @@ class DataPetugasController extends Controller
             'role'      => 'required|in:admin,petugas,pimpinan,editor',
             'is_active' => 'required|in:0,1',
             'no_hp'     => 'nullable|string|max:20',
-            'password'  => 'nullable|min:6',
+            'password'  => 'nullable|string|min:8',
         ]);
+
+        // Admin tidak boleh menurunkan peran atau menonaktifkan akunnya sendiri.
+        if ((int) $id === (int) Auth::id() && ($request->role !== 'admin' || (int) $request->is_active !== 1)) {
+            return back()->withInput()->withErrors([
+                'role' => 'Anda tidak dapat menurunkan peran atau menonaktifkan akun Anda sendiri.',
+            ]);
+        }
 
         $email = str_contains($request->username, '@') 
             ? $request->username 
@@ -126,6 +134,10 @@ class DataPetugasController extends Controller
 
     public function destroy($id)
     {
+        if ((int) $id === (int) Auth::id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri!');
+        }
+
         $user = User::findOrFail($id);
         $user->delete();
 

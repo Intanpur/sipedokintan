@@ -1,26 +1,13 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Response;
 
 use App\Http\Middleware\EnsureUserIsActive;
 
-/*
-|--------------------------------------------------------------------------
-| LOGIN & AUTH CONTROLLERS
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\MediaController;
 
-/*
-|--------------------------------------------------------------------------
-| ADMIN CONTROLLERS
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DataPetugasController;
 use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
@@ -28,104 +15,51 @@ use App\Http\Controllers\Admin\FolderDokumentasiController as AdminFolderDokumen
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ActivityLogController;
 
-/*
-|--------------------------------------------------------------------------
-| PETUGAS CONTROLLERS
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\KegiatanController as PetugasKegiatanController;
 use App\Http\Controllers\Petugas\FolderDokumentasiController as PetugasFolderDokumentasiController;
 use App\Http\Controllers\Petugas\DokumentasiController;
 
-/*
-|--------------------------------------------------------------------------
-| PIMPINAN CONTROLLERS
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\Pimpinan\DashboardController as PimpinanDashboardController;
 use App\Http\Controllers\Pimpinan\SeleksiController;
 use App\Http\Controllers\Pimpinan\KurasiController;
 
-/*
-|--------------------------------------------------------------------------
-| EDITOR CONTROLLERS
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\Editor\DashboardController as EditorDashboardController;
 use App\Http\Controllers\Editor\EditingController;
 
 /*
 |--------------------------------------------------------------------------
-| HOME
+| Otorisasi
 |--------------------------------------------------------------------------
+| role:<peran>        -> peran Spatie (admin, petugas, pimpinan, editor)
+| permission:<izin>   -> izin Spatie (lihat RolePermissionSeeder)
+| Kepemilikan data    -> Policy (App\Policies) dipanggil dari controller
 */
+
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
 /*
 |--------------------------------------------------------------------------
-| MEDIA STREAM ROUTE (MULTI-PATH CHECK)
+| KURASI PIMPINAN (AKSES PUBLIK LEWAT TOKEN, BUKAN LOGIN)
 |--------------------------------------------------------------------------
 */
-Route::get('/media/file/{id}', function ($id) {
-    $file = \App\Models\Dokumentasi::findOrFail($id);
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/kurasi-wa/{token}', [KurasiController::class, 'show'])
+        ->name('pimpinan.kurasi.wa');
 
-    $rawPath = $file->path_file ?? $file->path ?? '';
+    Route::get('/kurasi-wa/{token}/file/{id}', [MediaController::class, 'kurasi'])
+        ->name('pimpinan.kurasi.wa.file');
+});
 
-    $cleanPath = ltrim(
-        preg_replace('#^public/#', '', $rawPath),
-        '/'
-    );
+Route::middleware('throttle:20,1')->group(function () {
+    Route::post('/kurasi-wa/{token}/submit', [KurasiController::class, 'submit'])
+        ->name('pimpinan.kurasi.submit');
 
-    if (empty(trim($cleanPath))) {
-        abort(404, 'Path file di database kosong.');
-    }
-
-    // 1. Storage disk public
-    if (
-        Storage::disk('public')->exists($cleanPath) &&
-        !is_dir(Storage::disk('public')->path($cleanPath))
-    ) {
-        return response()->file(
-            Storage::disk('public')->path($cleanPath)
-        );
-    }
-
-    // 2. Storage disk local
-    foreach ([$rawPath, $cleanPath] as $localPath) {
-        if (
-            !empty($localPath) &&
-            Storage::disk('local')->exists($localPath) &&
-            !is_dir(Storage::disk('local')->path($localPath))
-        ) {
-            return response()->file(
-                Storage::disk('local')->path($localPath)
-            );
-        }
-    }
-
-    // 3. Folder public/storage
-    $publicPath = public_path('storage/' . $cleanPath);
-
-    if (file_exists($publicPath) && !is_dir($publicPath)) {
-        return response()->file($publicPath);
-    }
-
-    abort(404, 'File fisik tidak ditemukan di folder storage.');
-})->name('media.file');
-
-/*
-|--------------------------------------------------------------------------
-| KURASI WA PIMPINAN (PUBLIC ACCESS VIA TOKEN)
-|--------------------------------------------------------------------------
-*/
-Route::get('/kurasi-wa/{token}', [KurasiController::class, 'show'])
-    ->name('pimpinan.kurasi.wa');
-
-Route::post('/kurasi-wa/{token}/submit', [KurasiController::class, 'submit'])
-    ->name('pimpinan.kurasi.submit');
+    Route::delete('/kurasi-wa/{token}/file/{id}', [KurasiController::class, 'destroyFile'])
+        ->name('pimpinan.kurasi.wa.destroyFile');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -136,6 +70,7 @@ Route::get('/login', [LoginController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [LoginController::class, 'login'])
+    ->middleware('throttle:login')
     ->name('login.post');
 
 Route::post('/logout', [LoginController::class, 'logout'])
@@ -144,211 +79,75 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 /*
 |--------------------------------------------------------------------------
-| AUTHENTICATED & ACTIVE USER ONLY
+| PENGGUNA TERAUTENTIKASI & AKTIF
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | PROFIL USER & 2FA
-    |--------------------------------------------------------------------------
-    */
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
 
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 
+    // Satu-satunya jalur penyajian berkas (akses dicek per berkas di MediaAccess).
+    Route::get('/media/file/{id}', [MediaController::class, 'show'])
+        ->name('media.file');
+
     /*
     |--------------------------------------------------------------------------
     | ADMIN
     |--------------------------------------------------------------------------
     */
-   Route::prefix('admin')
-    ->middleware('role:admin')
-    ->name('admin.')
-    ->group(function () {
+    Route::prefix('admin')
+        ->middleware('role:admin')
+        ->name('admin.')
+        ->group(function () {
 
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
-            ->name('dashboard');
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+                ->name('dashboard');
 
-        // Route Aktivasi & Nonaktifkan User
-        Route::patch('/users/{id}/aktifkan', [UserController::class, 'aktifkan'])
-            ->name('users.aktifkan');
+            Route::middleware('permission:users.manage')->group(function () {
+                Route::patch('/users/{id}/aktifkan', [UserController::class, 'aktifkan'])
+                    ->name('users.aktifkan');
 
-        Route::patch('/users/{id}/nonaktifkan', [UserController::class, 'nonaktifkan'])
-            ->name('users.nonaktifkan');
+                Route::patch('/users/{id}/nonaktifkan', [UserController::class, 'nonaktifkan'])
+                    ->name('users.nonaktifkan');
 
-        /*
-        |--------------------------------------------------------------------------
-        | ROUTE DOWNLOAD ZIP FOLDER
-        |--------------------------------------------------------------------------
-        */
-        Route::get(
-            '/folder/{id}/download-zip',
-            [AdminFolderDokumentasiController::class, 'downloadZip']
-        )->name('folder.downloadZip');
+                Route::delete('/users/{id}', [UserController::class, 'destroy'])
+                    ->name('users.destroy');
 
-        /*
-        |--------------------------------------------------------------------------
-        | ROUTE PREVIEW DOKUMENTASI UNTUK ADMIN
-        |--------------------------------------------------------------------------
-        | Nama route ini digunakan oleh:
-        | route('admin.folder.preview', $file->id)
-        |
-        | File tetap diambil berdasarkan ID dokumentasi.
-        | PERUBAHAN: file langsung disajikan (tidak lagi redirect ke media.file),
-        | agar gambar/video tampil tanpa bergantung pada route lain.
-        */
-       Route::get('/file/{id}/preview', function ($id) {
-    $file = \App\Models\Dokumentasi::find($id);
+                Route::resource('datapetugas', DataPetugasController::class);
 
-    if (!$file) {
-        return response()->json(['message' => 'Data tidak ditemukan'], 404);
-    }
+                Route::get('/hakakses', [DataPetugasController::class, 'hakAkses'])
+                    ->name('hakakses');
 
-    $rawPath = $file->path_file ?? $file->path ?? '';
-    $cleanPath = ltrim(preg_replace('#^(public/|storage/|\/)#i', '', trim($rawPath)), '/');
+                Route::put('/hakakses/{id}', [DataPetugasController::class, 'updateRole'])
+                    ->name('hakakses.update');
+            });
 
-    if (empty($cleanPath)) {
-        return response()->json(['message' => 'Path di database kosong'], 404);
-    }
+            Route::get('/folder/{id}/download-zip', [AdminFolderDokumentasiController::class, 'downloadZip'])
+                ->middleware('permission:zip.download')
+                ->name('folder.downloadZip');
 
-    $physicalPath = null;
+            Route::get('/file/{id}/preview', [MediaController::class, 'show'])
+                ->name('folder.preview');
 
-    // Cek lokasi fisik berkas di server
-    if (Storage::disk('public')->exists($cleanPath)) {
-        $physicalPath = Storage::disk('public')->path($cleanPath);
-    } elseif (Storage::disk('local')->exists($cleanPath)) {
-        $physicalPath = Storage::disk('local')->path($cleanPath);
-    } elseif (file_exists(public_path('storage/' . $cleanPath))) {
-        $physicalPath = public_path('storage/' . $cleanPath);
-    } elseif (file_exists(public_path($cleanPath))) {
-        $physicalPath = public_path($cleanPath);
-    }
+            Route::get('/file/{id}/download', [MediaController::class, 'download'])
+                ->name('folder.download');
 
-    if (!$physicalPath || !is_file($physicalPath)) {
-        return response()->json(['message' => 'File fisik tidak ditemukan: ' . $cleanPath], 404);
-    }
+            Route::resource('kegiatan', AdminKegiatanController::class)
+                ->only(['index', 'show'])
+                ->middleware('permission:kegiatan.view');
 
-    // Bersihkan buffer agar binary gambar tidak korup
-    while (ob_get_level() > 0) {
-        ob_end_clean();
-    }
+            Route::resource('folder', AdminFolderDokumentasiController::class)
+                ->only(['index', 'store', 'show'])
+                ->middleware('permission:folder.view');
 
-    $mimeType = \Illuminate\Support\Facades\File::mimeType($physicalPath) ?: 'application/octet-stream';
-
-    return response()->file($physicalPath, [
-        'Content-Type' => $mimeType,
-        'Content-Disposition' => 'inline',
-        'Access-Control-Allow-Origin' => '*',
-    ]);
-})->name('folder.preview');
-        /*
-        |--------------------------------------------------------------------------
-        | ROUTE DOWNLOAD DOKUMENTASI UNTUK ADMIN
-        |--------------------------------------------------------------------------
-        | Nama route ini digunakan oleh:
-        | route('admin.folder.download', $file->id)
-        */
-        Route::get('/file/{id}/download', function ($id) {
-            $file = \App\Models\Dokumentasi::findOrFail($id);
-
-            $rawPath = $file->path_file ?? $file->path ?? '';
-
-            $cleanPath = ltrim(
-                preg_replace('#^public/#', '', $rawPath),
-                '/'
-            );
-
-            if (empty(trim($cleanPath))) {
-                abort(404, 'Path dokumentasi tidak ditemukan.');
-            }
-
-            $physicalPath = null;
-
-            // 1. Periksa storage public.
-            if (
-                Storage::disk('public')->exists($cleanPath) &&
-                !is_dir(Storage::disk('public')->path($cleanPath))
-            ) {
-                $physicalPath = Storage::disk('public')->path($cleanPath);
-            }
-
-            // 2. Periksa storage local.
-            if (!$physicalPath) {
-                foreach ([$rawPath, $cleanPath] as $localPath) {
-                    if (
-                        !empty($localPath) &&
-                        Storage::disk('local')->exists($localPath) &&
-                        !is_dir(Storage::disk('local')->path($localPath))
-                    ) {
-                        $physicalPath = Storage::disk('local')->path($localPath);
-                        break;
-                    }
-                }
-            }
-
-            // 3. Periksa public/storage.
-            if (!$physicalPath) {
-                $candidate = public_path('storage/' . $cleanPath);
-
-                if (file_exists($candidate) && !is_dir($candidate)) {
-                    $physicalPath = $candidate;
-                }
-            }
-
-            if (!$physicalPath || !is_file($physicalPath)) {
-                abort(404, 'File fisik dokumentasi tidak ditemukan.');
-            }
-
-            $downloadName = $file->nama_file
-                ?? $file->nama
-                ?? basename($physicalPath);
-                while (ob_get_level() > 0) {
-    ob_end_clean();
-}
-
-return response()->download(
-    $physicalPath,
-    basename($downloadName)
-);
-
-        })->name('folder.download');
-
-        /*
-        |--------------------------------------------------------------------------
-        | RESOURCE ADMIN
-        |--------------------------------------------------------------------------
-        */
-        Route::resource('datapetugas', DataPetugasController::class);
-
-        Route::resource('kegiatan', AdminKegiatanController::class);
-
-        Route::resource('folder', AdminFolderDokumentasiController::class);
-
-        Route::resource('users', UserController::class);
-
-        /*
-        |--------------------------------------------------------------------------
-        | HAK AKSES
-        |--------------------------------------------------------------------------
-        */
-        Route::get('/hakakses', [DataPetugasController::class, 'hakAkses'])
-            ->name('hakakses');
-
-        Route::put('/hakakses/{id}', [DataPetugasController::class, 'updateRole'])
-            ->name('hakakses.update');
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOG AKTIVITAS ADMIN
-        |--------------------------------------------------------------------------
-        */
-        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
-            ->name('activity-logs.index');
-    });
+            Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+                ->middleware('permission:activity-log.view')
+                ->name('activity-logs.index');
+        });
 
     /*
     |--------------------------------------------------------------------------
@@ -356,55 +155,74 @@ return response()->download(
     |--------------------------------------------------------------------------
     */
     Route::prefix('petugas')
-        ->middleware(['auth', 'role:petugas'])
+        ->middleware('role:petugas')
         ->name('petugas.')
         ->group(function () {
 
             Route::get('/dashboard', [PetugasDashboardController::class, 'index'])
                 ->name('dashboard');
 
-            Route::resource('kegiatan', PetugasKegiatanController::class);
+            Route::resource('kegiatan', PetugasKegiatanController::class)
+                ->except(['edit'])
+                ->middlewareFor(['index', 'show'], 'permission:kegiatan.view')
+                ->middlewareFor(['create', 'store'], 'permission:kegiatan.create')
+                ->middlewareFor(['update'], 'permission:kegiatan.update')
+                ->middlewareFor(['destroy'], 'permission:kegiatan.delete');
 
             Route::get('/folder', [PetugasFolderDokumentasiController::class, 'index'])
+                ->middleware('permission:folder.view')
                 ->name('folder.index');
 
             Route::get('/folder/{folder}', [PetugasFolderDokumentasiController::class, 'show'])
+                ->middleware('permission:folder.view')
                 ->name('folder.show');
 
             Route::post('/folder/{folder}/upload', [DokumentasiController::class, 'store'])
+                ->middleware('permission:dokumentasi.upload')
                 ->name('folder.upload');
 
             Route::post('/folder/{folder}/kirim-pimpinan', [PetugasFolderDokumentasiController::class, 'kirimPimpinan'])
+                ->middleware('permission:dokumentasi.share')
                 ->name('folder.kirimPimpinan');
 
             Route::put('/folder/{folder}', [PetugasFolderDokumentasiController::class, 'update'])
+                ->middleware('permission:folder.update')
                 ->name('folder.update');
 
             Route::delete('/folder/{folder}', [PetugasFolderDokumentasiController::class, 'destroy'])
+                ->middleware('permission:folder.delete')
                 ->name('folder.destroy');
 
             Route::get('/file/{dokumentasi}/preview', [PetugasFolderDokumentasiController::class, 'preview'])
+                ->middleware('permission:dokumentasi.view')
                 ->name('folder.preview');
 
             Route::get('/file/{dokumentasi}/download', [PetugasFolderDokumentasiController::class, 'download'])
+                ->middleware('permission:dokumentasi.view')
                 ->name('folder.download');
 
             Route::put('/file/{dokumentasi}/rename', [PetugasFolderDokumentasiController::class, 'renameFile'])
+                ->middleware('permission:dokumentasi.rename')
                 ->name('folder.renameFile');
 
             Route::delete('/file/{dokumentasi}', [PetugasFolderDokumentasiController::class, 'destroyFile'])
+                ->middleware('permission:dokumentasi.delete')
                 ->name('folder.destroyFile');
 
             Route::delete('/dokumentasi/{id}', [DokumentasiController::class, 'destroy'])
+                ->middleware('permission:dokumentasi.delete')
                 ->name('dokumentasi.destroy');
 
             Route::put('/dokumentasi/{id}', [DokumentasiController::class, 'update'])
+                ->middleware('permission:dokumentasi.rename')
                 ->name('dokumentasi.update');
 
             Route::post('/dokumentasi/{id}/share', [DokumentasiController::class, 'share'])
+                ->middleware('permission:dokumentasi.share')
                 ->name('dokumentasi.share');
 
             Route::post('/dokumentasi/{id}/share-pimpinan', [DokumentasiController::class, 'shareSingleFileToPimpinan'])
+                ->middleware('permission:dokumentasi.share')
                 ->name('dokumentasi.share-pimpinan');
         });
 
@@ -418,52 +236,55 @@ return response()->download(
         ->name('pimpinan.')
         ->group(function () {
 
-            // Dashboard & Monitoring
             Route::get('/dashboard', [PimpinanDashboardController::class, 'index'])
                 ->name('dashboard');
 
             Route::get('/kegiatan', [PimpinanDashboardController::class, 'kegiatan'])
+                ->middleware('permission:kegiatan.view')
                 ->name('kegiatan');
 
             Route::get('/dokumentasi', [PimpinanDashboardController::class, 'dokumentasi'])
+                ->middleware('permission:seleksi.view')
                 ->name('dokumentasi');
 
-            // Hapus Kegiatan
             Route::delete('/kegiatan/{id}', [PimpinanDashboardController::class, 'destroy'])
+                ->middleware('permission:kegiatan.delete')
                 ->name('kegiatan.destroy');
 
-            // Hapus Folder
             Route::delete('/folder/{id}', [PimpinanDashboardController::class, 'destroyFolder'])
+                ->middleware('permission:folder.delete')
                 ->name('folder.destroy');
 
-            // Detail Dokumentasi
             Route::get('/dokumentasi/{id}', [SeleksiController::class, 'show'])
+                ->middleware('permission:seleksi.view')
                 ->name('dokumentasi.show');
 
-            // Kurasi / Seleksi Foto/Video
             Route::get('/kurasi', [SeleksiController::class, 'index'])
+                ->middleware('permission:seleksi.view')
                 ->name('kurasi.index');
 
-            Route::delete('/kurasi/{token}/file/{id}', [KurasiController::class, 'destroyFile'])
-                ->name('kurasi.destroyFile');
-
             Route::get('/seleksi', [SeleksiController::class, 'index'])
+                ->middleware('permission:seleksi.view')
                 ->name('seleksi.index');
 
             Route::get('/seleksi/{id}', [SeleksiController::class, 'show'])
+                ->middleware('permission:seleksi.view')
                 ->name('seleksi.show');
 
             Route::post('/seleksi/pilih/{id}', [SeleksiController::class, 'pilih'])
+                ->middleware('permission:seleksi.decide')
                 ->name('seleksi.pilih');
 
             Route::post('/seleksi/tolak/{id}', [SeleksiController::class, 'tolak'])
+                ->middleware('permission:seleksi.decide')
                 ->name('seleksi.tolak');
 
             Route::post('/seleksi/kirim-editor/{id}', [SeleksiController::class, 'kirimEditor'])
+                ->middleware('permission:seleksi.decide')
                 ->name('seleksi.kirimEditor');
 
-            // Laporan/Statistik
             Route::get('/laporan', [PimpinanDashboardController::class, 'laporan'])
+                ->middleware('permission:laporan.view')
                 ->name('laporan');
         });
 
@@ -480,39 +301,36 @@ return response()->download(
             Route::get('/dashboard', [EditorDashboardController::class, 'index'])
                 ->name('dashboard');
 
-            // Tugas / Proses Editing
             Route::get('/tugas', [EditingController::class, 'index'])
+                ->middleware('permission:editing.view')
                 ->name('tugas.index');
 
             Route::get('/proses-editing', [EditingController::class, 'index'])
+                ->middleware('permission:editing.view')
                 ->name('prosesEditing');
 
             Route::get('/download-zip/{folderId}', [EditorDashboardController::class, 'downloadZip'])
+                ->middleware('permission:zip.download')
                 ->name('downloadZip');
 
             Route::post('/upload-final/{dokumentasiId}', [EditingController::class, 'upload'])
+                ->middleware('permission:editing.process')
                 ->name('uploadFinal');
 
+            Route::get('/editing', [EditingController::class, 'index'])
+                ->middleware('permission:editing.view')
+                ->name('editing.index');
+
+            Route::get('/editing/{id}', [EditingController::class, 'show'])
+                ->middleware('permission:editing.view')
+                ->name('editing.show');
+
             Route::get('/editing/{id}/download', [EditingController::class, 'download'])
+                ->middleware('permission:editing.process')
                 ->name('editing.download');
 
-            Route::resource('editing', EditingController::class);
-
             Route::put('/editing/{id}/selesai', [EditingController::class, 'selesai'])
+                ->middleware('permission:editing.process')
                 ->name('editing.selesai');
         });
-});
-
-/*
-|--------------------------------------------------------------------------
-| TEST SESSION
-|--------------------------------------------------------------------------
-*/
-Route::get('/test-session', function (Request $request) {
-    $request->session()->put('test', 'berhasil');
-
-    return [
-        'session_id' => $request->session()->getId(),
-        'session_test' => $request->session()->get('test'),
-    ];
 });

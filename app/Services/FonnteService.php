@@ -12,7 +12,9 @@ class FonnteService
 
     public function __construct()
     {
-        $this->token = config('services.fonnte.token');
+        // Token boleh kosong (FONNTE_TOKEN belum diset): controller tetap bisa dibuat,
+        // pengiriman WA akan dilewati dengan peringatan di log.
+        $this->token = (string) config('services.fonnte.token', '');
     }
 
     /**
@@ -34,6 +36,11 @@ class FonnteService
      */
     public function sendMessage(string $target, string $message, ?string $urlLink = null): array
     {
+        if ($this->token === '') {
+            Log::warning('FONNTE_TOKEN belum diset; pesan WhatsApp tidak dikirim.');
+            return ['status' => false, 'reason' => 'FONNTE_TOKEN belum diset'];
+        }
+
         $formattedTarget = $this->formatPhoneNumber($target);
 
         $payload = [

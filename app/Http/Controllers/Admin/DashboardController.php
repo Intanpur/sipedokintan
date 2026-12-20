@@ -108,19 +108,4 @@ class DashboardController extends Controller
             'userStatusList'
         ));
     }
-
-    public function updateUserRoleAndStatus(Request $request, User $user)
-    {
-        $request->validate([
-            'role'      => 'required|in:admin,petugas,pimpinan,editor',
-            'is_active' => 'required|boolean',
-        ]);
-
-        $user->update([
-            'role'      => $request->role,
-            'is_active' => $request->is_active,
-        ]);
-
-        return redirect()->back()->with('success', "Role dan status akun {$user->name} berhasil diperbarui.");
-    }
 }

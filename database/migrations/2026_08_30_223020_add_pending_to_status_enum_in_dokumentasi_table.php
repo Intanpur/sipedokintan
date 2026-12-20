@@ -10,6 +10,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return; // Perubahan ENUM khusus MySQL; SQLite membuat skema langsung.
+        }
+
         // Matikan strict mode dan check constraint sementara
         DB::statement("SET FOREIGN_KEY_CHECKS=0;");
         DB::statement("SET SESSION sql_mode = '';");
@@ -26,6 +30,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return; // Perubahan ENUM khusus MySQL; SQLite membuat skema langsung.
+        }
+
         DB::statement("SET FOREIGN_KEY_CHECKS=0;");
         DB::statement("SET SESSION sql_mode = '';");
 

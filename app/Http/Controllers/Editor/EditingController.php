@@ -9,17 +9,30 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Helpers\LogHelper;
+use App\Support\MediaAccess;
 
 class EditingController extends Controller
 {
     /**
      * Status berkas yang dapat ditampilkan oleh Editor.
      */
-    private array $allowedStatuses = [
-        'dipilih',
-        'editing',
-        'selesai',
-    ];
+    private array $allowedStatuses = MediaAccess::EDITOR_STATUSES;
+
+    /**
+     * Pastikan berkas boleh diakses Editor (hanya berkas yang sudah diseleksi).
+     * Mengembalikan 404 agar ID berkas lain tidak bisa ditebak.
+     */
+    private function findEditableOrFail($id): Dokumentasi
+    {
+        $dokumentasi = Dokumentasi::findOrFail($id);
+
+        abort_unless(
+            in_array($dokumentasi->status, $this->allowedStatuses, true),
+            404
+        );
+
+        return $dokumentasi;
+    }
 
     /**
      * Menampilkan daftar folder Tugas Editing.
@@ -54,9 +67,6 @@ class EditingController extends Controller
         /*
          * Pastikan folder yang diminta memang terdapat dalam
          * daftar folder yang boleh ditampilkan.
-         *
-         * Tetap kirim seluruh daftar folder agar tombol Kembali
-         * dapat kembali ke daftar Tugas Editing.
          */
         if (
             $requestedFolderId !== null &&
@@ -79,53 +89,47 @@ class EditingController extends Controller
     }
 
     /**
-     * Menampilkan detail satu folder melalui halaman terpisah,
-     * jika route show masih digunakan.
+     * Menampilkan detail satu folder (hanya berkas yang sudah diseleksi).
      */
-   
-public function show($id)
-{
-    $statuses = $this->allowedStatuses;
+    public function show($id)
+    {
+        $statuses = $this->allowedStatuses;
 
-    // Ambil folder yang diklik dari Dashboard Editor.
-    $folder = FolderDokumentasi::with([
-        'kegiatan',
-        'dokumentasi' => function ($query) use ($statuses) {
-            $query->whereIn('status', $statuses)
-                  ->orderByDesc('uploaded_at')
-                  ->orderByDesc('id');
-        },
-    ])->findOrFail($id);
+        $folder = FolderDokumentasi::with([
+            'kegiatan',
+            'dokumentasi' => function ($query) use ($statuses) {
+                $query->whereIn('status', $statuses)
+                      ->orderByDesc('uploaded_at')
+                      ->orderByDesc('id');
+            },
+        ])
+        ->whereHas('dokumentasi', function ($query) use ($statuses) {
+            $query->whereIn('status', $statuses);
+        })
+        ->findOrFail($id);
 
-    // Kirim hanya folder yang dipilih.
-    $folders = collect([$folder]);
+        // Kirim hanya folder yang dipilih.
+        $folders = collect([$folder]);
 
-    // ID ini dipakai Blade untuk membuka isi folder.
-    $selectedFolderId = (int) $folder->id;
+        // ID ini dipakai Blade untuk membuka isi folder.
+        $selectedFolderId = (int) $folder->id;
 
-    return view('editor.proses_editing', compact(
-        'folders',
-        'selectedFolderId'
-    ));
-}
+        return view('editor.proses_editing', compact(
+            'folders',
+            'selectedFolderId'
+        ));
+    }
 
     /**
-     * Mengunduh satu berkas mentah.
+     * Mengunduh satu berkas mentah (hanya yang sudah diseleksi).
      */
     public function download($id)
     {
-        $file = Dokumentasi::findOrFail($id);
+        $file = $this->findEditableOrFail($id);
 
-        if (empty($file->path_file)) {
-            return back()->with(
-                'error',
-                'Path file tidak terdaftar di database.'
-            );
-        }
+        $physicalPath = MediaAccess::physicalPath($file->path_file);
 
-        $disk = Storage::disk('public');
-
-        if (!$disk->exists($file->path_file)) {
+        if ($physicalPath === null) {
             return back()->with(
                 'error',
                 'File fisik tidak ditemukan di storage server.'
@@ -133,7 +137,7 @@ public function show($id)
         }
 
         $downloadName = $file->nama_file
-            ?: basename($file->path_file);
+            ?: basename($physicalPath);
 
         LogHelper::record(
             'download',
@@ -141,10 +145,7 @@ public function show($id)
             'Editor mengunduh mentahan file: ' . $downloadName
         );
 
-        return response()->download(
-            $disk->path($file->path_file),
-            $downloadName
-        );
+        return response()->download($physicalPath, basename($downloadName));
     }
 
     /**
@@ -161,10 +162,10 @@ public function show($id)
             ],
         ]);
 
-        $doc = Dokumentasi::findOrFail($id);
+        $doc = $this->findEditableOrFail($id);
 
         $path = $request->file('file_final')
-            ->store('dokumentasi/final', 'public');
+            ->store('dokumentasi/final', 'local');
 
         // Hapus hasil final sebelumnya setelah upload baru berhasil.
         $oldPath = $doc->file_final_path;
@@ -179,9 +180,9 @@ public function show($id)
         if (
             $oldPath &&
             $oldPath !== $path &&
-            Storage::disk('public')->exists($oldPath)
+            \App\Support\MediaAccess::exists($oldPath)
         ) {
-            Storage::disk('public')->delete($oldPath);
+            \App\Support\MediaAccess::deleteFile($oldPath);
         }
 
         LogHelper::record(
@@ -202,7 +203,7 @@ public function show($id)
      */
     public function selesai($id)
     {
-        $doc = Dokumentasi::findOrFail($id);
+        $doc = $this->findEditableOrFail($id);
 
         $doc->update([
             'status' => 'selesai',

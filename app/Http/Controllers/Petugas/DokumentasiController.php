@@ -8,9 +8,10 @@ use App\Models\FolderDokumentasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use App\Helpers\LogHelper; 
+use App\Helpers\LogHelper;
 use App\Models\DisposisiPimpinan;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class DokumentasiController extends Controller
 {
@@ -35,7 +36,7 @@ class DokumentasiController extends Controller
 
         if ($uploadedFiles) {
             foreach ($uploadedFiles as $file) {
-                $path = $file->store('dokumentasi', 'public');
+                $path = \App\Support\MediaAccess::storeUpload($file, 'dokumentasi');
 
                 $ext = strtolower($file->getClientOriginalExtension());
 
@@ -88,6 +89,9 @@ class DokumentasiController extends Controller
                 $disposisi->token = Str::random(32);
             }
 
+            // Upload baru memperpanjang masa berlaku tautan kurasi.
+            $disposisi->token_expires_at = DisposisiPimpinan::newTokenExpiry();
+
             // Paksa kembali ke 'pending' agar tombol berubah jadi hijau lagi
             $disposisi->status_review = 'pending';
             $disposisi->save();
@@ -108,6 +112,7 @@ class DokumentasiController extends Controller
         ]);
 
         $dok = Dokumentasi::findOrFail($id);
+        $this->authorize('rename', $dok);
         $namaLama = $dok->nama_file;
 
         $dok->update([
@@ -161,12 +166,13 @@ class DokumentasiController extends Controller
     public function destroy($id)
     {
         $dok = Dokumentasi::findOrFail($id);
+        $this->authorize('delete', $dok);
 
         $folderId = $dok->folder_id;
         $namaFile = $dok->nama_file;
 
-        if (Storage::disk('public')->exists($dok->path_file)) {
-            Storage::disk('public')->delete($dok->path_file);
+        if (\App\Support\MediaAccess::exists($dok->path_file)) {
+            \App\Support\MediaAccess::deleteFile($dok->path_file);
         }
 
         if ($dok->folder) {
@@ -200,7 +206,10 @@ class DokumentasiController extends Controller
     public function shareSingleFileToPimpinan(Request $request, $id)
     {
         $request->validate([
-            'pimpinan_id' => 'required|exists:users,id',
+            'pimpinan_id' => [
+                'required',
+                Rule::exists('users', 'id')->where('role', 'pimpinan'),
+            ],
         ]);
 
         $file = Dokumentasi::findOrFail($id);
@@ -209,8 +218,9 @@ class DokumentasiController extends Controller
         DisposisiPimpinan::create([
             'folder_id'     => $file->folder_id,
             'pimpinan_id'   => $request->pimpinan_id,
-            'token'         => Str::random(32),
-            'status_review' => 'pending',
+            'token'            => Str::random(32),
+            'token_expires_at' => DisposisiPimpinan::newTokenExpiry(),
+            'status_review'    => 'pending',
         ]);
 
         // Rekam Log Aktivitas

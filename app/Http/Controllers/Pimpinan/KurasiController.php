@@ -19,9 +19,7 @@ class KurasiController extends Controller
      */
     public function show($token)
     {
-        $disposisi = DisposisiPimpinan::where('token', $token)
-            ->with(['folder.kegiatan', 'pimpinan'])
-            ->firstOrFail();
+        $disposisi = DisposisiPimpinan::findByActiveTokenOrFail($token)->load(['folder.kegiatan', 'pimpinan']);
 
         $files = Dokumentasi::where(
                 'folder_id',
@@ -49,9 +47,7 @@ class KurasiController extends Controller
             'catatan_pimpinan' => 'nullable|string|max:5000',
         ]);
 
-        $disposisi = DisposisiPimpinan::where('token', $token)
-            ->with(['folder', 'pimpinan'])
-            ->firstOrFail();
+        $disposisi = DisposisiPimpinan::findByActiveTokenOrFail($token)->load(['folder', 'pimpinan']);
 
         $selectedFileIds = collect(
             $request->input('selected_files', [])
@@ -137,8 +133,9 @@ class KurasiController extends Controller
             . ' (' . count($selectedFileIds) . ' file dipilih)'
         );
 
+        // Halaman ini diakses tanpa login (lewat token), jadi kembali ke halaman kurasi itu sendiri.
         return redirect()
-            ->route('pimpinan.kurasi.index')
+            ->route('pimpinan.kurasi.wa', $token)
             ->with(
                 'success',
                 'Kurasi berhasil disimpan. '
@@ -148,12 +145,11 @@ class KurasiController extends Controller
     }
 
     /**
-     * Menghapus file dari folder disposisi terkait.
+     * Menghapus file dari folder disposisi terkait (akses lewat token).
      */
     public function destroyFile($token, $id)
     {
-        $disposisi = DisposisiPimpinan::where('token', $token)
-            ->firstOrFail();
+        $disposisi = DisposisiPimpinan::findByActiveTokenOrFail($token);
 
         $file = Dokumentasi::where(
                 'folder_id',
@@ -161,19 +157,20 @@ class KurasiController extends Controller
             )
             ->findOrFail($id);
 
+        $physicalPath = $file->path_file;
+
         DB::transaction(function () use ($file) {
             // Hapus data file dari database.
             $file->delete();
         });
 
         // Hapus berkas fisik setelah data berhasil dihapus.
-        if ($file->path_file) {
-            Storage::disk('public')->delete($file->path_file);
+        if ($physicalPath && \App\Support\MediaAccess::exists($physicalPath)) {
+            \App\Support\MediaAccess::deleteFile($physicalPath);
         }
 
-        return back()->with(
-            'success',
-            'File berhasil dihapus!'
-        );
+        return redirect()
+            ->route('pimpinan.kurasi.wa', $token)
+            ->with('success', 'File berhasil dihapus!');
     }
 }

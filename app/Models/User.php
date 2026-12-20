@@ -47,6 +47,25 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Kolom users.role tetap dipakai untuk tampilan & filter; sumber hak akses adalah peran Spatie.
+        static::saved(function (User $user) {
+            if ($user->wasRecentlyCreated || $user->wasChanged('role')) {
+                if (!empty($user->role)) {
+                    \Spatie\Permission\Models\Role::findOrCreate($user->role, 'web');
+                    $user->syncRoles([$user->role]);
+                }
+            }
+        });
+    }
+
+    /** Peran utama (satu peran per pengguna). */
+    public function primaryRole(): ?string
+    {
+        return $this->getRoleNames()->first();
+    }
+
     public function kegiatan()
     {
         return $this->hasMany(Kegiatan::class, 'created_by');

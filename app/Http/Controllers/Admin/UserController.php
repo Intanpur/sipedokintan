@@ -4,25 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Aksi status & penghapusan akun.
+ * Daftar, tambah, dan ubah akun dikelola di DataPetugasController.
+ */
 class UserController extends Controller
 {
-    public function index()
-{
-    $users = User::latest()->get();
-
-    return view('admin.datapetugas.index', compact('users'));
-}
-
-    public function show($id)
-    {
-        $user = User::findOrFail($id);
-
-        return view('admin.user.show', compact('user'));
-    }
-
     public function aktifkan($id)
     {
         $user = User::findOrFail($id);

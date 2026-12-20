@@ -63,8 +63,8 @@ class KegiatanController extends Controller
                     $rawPath   = $doc->path_file ?? $doc->path ?? '';
                     $cleanPath = ltrim(preg_replace('#^public/#', '', $rawPath), '/');
 
-                    if (!empty($cleanPath) && Storage::disk('public')->exists($cleanPath)) {
-                        $doc->ukuran_file = Storage::disk('public')->size($cleanPath);
+                    if (!empty($cleanPath) && \App\Support\MediaAccess::exists($cleanPath)) {
+                        $doc->ukuran_file = \App\Support\MediaAccess::fileSize($cleanPath);
                     }
                 }
             }

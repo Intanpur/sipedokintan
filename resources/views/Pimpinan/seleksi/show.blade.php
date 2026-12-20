@@ -524,7 +524,7 @@
                 @php
                     $isFoto = strtolower($file->tipe_file ?? 'foto') === 'foto';
                     $filePath = $file->path_file ?? $file->path;
-                    $fileUrl = asset('storage/' . $filePath);
+                    $fileUrl = route('media.file', $file->id);
                     $isSelected = $file->status == 'dipilih';
                     $namaUploader = optional($file->uploader)->name ?? 'Tidak diketahui';
                 @endphp
@@ -585,7 +585,7 @@
                             @php
                                 $isFoto = strtolower($file->tipe_file ?? 'foto') === 'foto';
                                 $filePath = $file->path_file ?? $file->path;
-                                $fileUrl = asset('storage/' . $filePath);
+                                $fileUrl = route('media.file', $file->id);
                                 $isSelected = $file->status == 'dipilih';
                                 $namaUploader = optional($file->uploader)->name ?? 'Tidak diketahui';
                             @endphp

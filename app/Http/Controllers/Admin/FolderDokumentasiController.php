@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\FolderDokumentasi;
 use App\Models\Dokumentasi;
 use App\Models\ActivityLog;
+use App\Support\MediaAccess;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -151,10 +152,14 @@ class FolderDokumentasiController extends Controller
 }
     public function downloadZip(Request $request, $id)
     {
-        $type = $request->query('type', 'all');
+        // Dibatasi ke nilai yang valid: nilai ini masuk ke nama file ZIP.
+        $type = in_array($request->query('type', 'all'), ['all', 'foto', 'video'], true)
+            ? $request->query('type', 'all')
+            : 'all';
         $folder = FolderDokumentasi::findOrFail($id);
 
-        $query = Dokumentasi::where('folder_id', $id)->orWhere('folder_dokumentasi_id', $id);
+        // Kolom 'folder_dokumentasi_id' tidak ada di skema; hanya 'folder_id' yang valid.
+        $query = Dokumentasi::where('folder_id', $id);
         
         if ($type === 'foto') {
             $query->where('tipe_file', 'foto');
@@ -169,20 +174,30 @@ class FolderDokumentasiController extends Controller
         }
 
         $zip = new ZipArchive();
-        $zipFileName = 'Folder_' . Str::slug($folder->nama_folder) . '_' . $type . '_' . time() . '.zip';
-        $zipPath = storage_path('app/public/' . $zipFileName);
+        $zipFileName = 'Folder_' . Str::slug($folder->nama_folder) . '_' . $type . '_' . time() . '_' . Str::random(8) . '.zip';
+
+        // ZIP sementara di folder PRIVAT, bukan storage publik.
+        $tempDir = storage_path('app/private/tmp');
+        if (!is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
+
+        $zipPath = $tempDir . DIRECTORY_SEPARATOR . $zipFileName;
 
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             foreach ($files as $file) {
-                $rawPath = $file->path_file ?? $file->path ?? '';
-                $cleanPath = ltrim(str_replace('public/', '', $rawPath), '/');
-                $filePath = storage_path('app/public/' . $cleanPath);
-                
-                if (file_exists($filePath)) {
-                    $zip->addFile($filePath, $file->nama_file ?? basename($filePath));
+                $filePath = MediaAccess::physicalPath($file->path_file ?? $file->path ?? null);
+
+                if ($filePath !== null) {
+                    // Nama di dalam ZIP dibatasi ke basename agar tidak ada path traversal.
+                    $zip->addFile($filePath, basename($file->nama_file ?: $filePath));
                 }
             }
             $zip->close();
+        }
+
+        if (!is_file($zipPath)) {
+            return redirect()->back()->with('error', 'Gagal membuat file ZIP.');
         }
 
         if (class_exists(ActivityLog::class)) {

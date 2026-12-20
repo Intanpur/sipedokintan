@@ -464,6 +464,16 @@
 
 @push('scripts')
 <script>
+    // Nama file dibuat pengguna (bisa diubah petugas), jadi wajib di-escape sebelum masuk innerHTML.
+    function escHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     const rawFiles = @json($files);
     
     const mediaList = rawFiles.map((file, index) => {
@@ -563,7 +573,7 @@
 
                     row.innerHTML = `
                         <td>${startIdx + idx + 1}</td>
-                        <td class="fw-semibold text-dark">${item.fileName}</td>
+                        <td class="fw-semibold text-dark">${escHtml(item.fileName)}</td>
                         <td>${tipeMediaFormatted}</td>
                         <td class="text-muted">${item.size}</td>
                         <td class="text-end">

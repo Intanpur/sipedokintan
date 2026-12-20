@@ -402,7 +402,7 @@
 
                         $fileUrl = preg_match('#^https?://#i', $rawPath)
                             ? $rawPath
-                            : asset('storage/' . $cleanPath);
+                            : route('media.file', $file->id);
 
                         $tipeFile = strtolower($file->tipe_file ?? '');
                         $extPath = strtolower(pathinfo($rawPath, PATHINFO_EXTENSION));
@@ -547,7 +547,7 @@
 
                         $fileUrl = preg_match('#^https?://#i', $rawPath)
                             ? $rawPath
-                            : asset('storage/' . $cleanPath);
+                            : route('media.file', $file->id);
 
                         $tipeFile = strtolower($file->tipe_file ?? '');
                         $extPath = strtolower(pathinfo($rawPath, PATHINFO_EXTENSION));
