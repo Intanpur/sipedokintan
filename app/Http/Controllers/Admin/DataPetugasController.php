@@ -132,6 +132,44 @@ class DataPetugasController extends Controller
             ->with('success', 'Data petugas berhasil diperbarui.');
     }
 
+    /**
+     * Halaman Hak Akses: daftar seluruh pengguna beserta peran dan statusnya.
+     */
+    public function hakAkses()
+    {
+        $users = User::latest()->paginate(15);
+
+        return view('admin.hak-akses', compact('users'));
+    }
+
+    /**
+     * Mengubah peran dan status akun. Peran Spatie ikut disinkronkan oleh model User.
+     */
+    public function updateRole(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'role'      => 'required|in:admin,petugas,pimpinan,editor',
+            'is_active' => 'required|in:0,1',
+        ]);
+
+        if ((int) $id === (int) Auth::id() && ($request->role !== 'admin' || (int) $request->is_active !== 1)) {
+            return back()->withErrors([
+                'role' => 'Anda tidak dapat menurunkan peran atau menonaktifkan akun Anda sendiri.',
+            ]);
+        }
+
+        $user->update([
+            'role'      => $request->role,
+            'is_active' => (int) $request->is_active,
+        ]);
+
+        return redirect()
+            ->route('admin.hakakses')
+            ->with('success', 'Hak akses ' . $user->name . ' berhasil diperbarui.');
+    }
+
     public function destroy($id)
     {
         if ((int) $id === (int) Auth::id()) {

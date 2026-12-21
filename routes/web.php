@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
 use App\Http\Controllers\Admin\FolderDokumentasiController as AdminFolderDokumentasiController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\PermissionController;
 
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\KegiatanController as PetugasKegiatanController;
@@ -124,6 +125,12 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
                 Route::put('/hakakses/{id}', [DataPetugasController::class, 'updateRole'])
                     ->name('hakakses.update');
+
+                Route::get('/permissions', [PermissionController::class, 'index'])
+                    ->name('permissions.index');
+
+                Route::put('/permissions', [PermissionController::class, 'update'])
+                    ->name('permissions.update');
             });
 
             Route::get('/folder/{id}/download-zip', [AdminFolderDokumentasiController::class, 'downloadZip'])

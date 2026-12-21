@@ -380,6 +380,36 @@
                             </a>
                         </li>
 
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {{ request()->routeIs('admin.folder*') ? 'active' : '' }}"
+                                href="{{ route('admin.folder.index') }}"
+                            >
+                                <i class="bi bi-folder-fill"></i>
+                                Folder Dokumentasi
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {{ request()->routeIs('admin.hakakses*') ? 'active' : '' }}"
+                                href="{{ route('admin.hakakses') }}"
+                            >
+                                <i class="bi bi-person-lock"></i>
+                                Hak Akses
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {{ request()->routeIs('admin.permissions*') ? 'active' : '' }}"
+                                href="{{ route('admin.permissions.index') }}"
+                            >
+                                <i class="bi bi-key-fill"></i>
+                                Permission &amp; Peran
+                            </a>
+                        </li>
+
                     {{-- MENU KHUSUS PIMPINAN --}}
                     @elseif(Auth::user()->role === 'pimpinan')
 
@@ -488,22 +518,20 @@
                             aria-labelledby="userDropdown"
                         >
 
-                            {{-- PROFIL HANYA UNTUK ROLE SELAIN ADMIN --}}
-                            @if(strtolower(auth()->user()->role ?? '') !== 'admin')
-                                <li>
-                                    <a
-                                        class="dropdown-item"
-                                        href="{{ route('profile.show') }}"
-                                    >
-                                        <i class="bi bi-person-circle text-primary"></i>
-                                        Profil Saya &amp; 2FA
-                                    </a>
-                                </li>
+                            {{-- PROFIL & 2FA (SEMUA ROLE, TERMASUK ADMIN) --}}
+                            <li>
+                                <a
+                                    class="dropdown-item"
+                                    href="{{ route('profile.show') }}"
+                                >
+                                    <i class="bi bi-person-circle text-primary"></i>
+                                    Profil Saya &amp; 2FA
+                                </a>
+                            </li>
 
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                            @endif
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
 
                             {{-- LOGOUT TERSEDIA UNTUK SEMUA ROLE (MEMBUKA MODAL KONFIRMASI) --}}
                             <li>

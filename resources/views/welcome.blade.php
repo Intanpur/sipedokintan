@@ -293,7 +293,7 @@
 
             {{-- Input Email --}}
             <div class="mb-3">
-                <label class="form-label">Email / Username</label>
+                <label class="form-label">Email</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
                     <input type="email"

@@ -74,7 +74,7 @@
                     <!-- Username Login -->
                     <div class="col-12 col-md-6">
                         <label for="username" class="form-label fw-semibold mb-1" style="color: #0d9488; font-size: 0.875rem;">
-                            Username Login <span class="text-danger">*</span>
+                            Username (email login) <span class="text-danger">*</span>
                         </label>
                         <div class="input-group input-group-custom">
                             <span class="input-group-text bg-light border-end-0 px-3" style="color: #0d9488; border-color: #e2e8f0;">
@@ -82,6 +82,7 @@
                             </span>
                             <input type="text" class="form-control border-start-0 ps-0 bg-white" id="username" name="username" value="{{ old('username', $petugas->username) }}" placeholder="Contoh: ahmad_subagja" required style="border-color: #e2e8f0; font-size: 0.875rem;">
                         </div>
+                        <div class="form-text">Login memakai email <strong>{{ $petugas->email }}</strong>.</div>
                     </div>
 
                     <!-- Password Akun -->

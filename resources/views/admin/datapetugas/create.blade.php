@@ -82,7 +82,7 @@
                     <!-- Username Login -->
                     <div class="col-12 col-md-6">
                         <label for="username" class="form-label fw-bold text-teal-900 small mb-1" style="color: #0f766e;">
-                            Username Login <span class="text-danger">*</span>
+                            Username (email login) <span class="text-danger">*</span>
                         </label>
                         <div class="input-group rounded-3 overflow-hidden border border-teal-200 custom-input-group focus-within-teal">
                             <span class="input-group-text bg-teal-50 border-0 ps-3 text-teal-700" style="background-color: #f0fdf4; color: #0d9488;">
@@ -97,6 +97,7 @@
                                    autocomplete="off"
                                    required>
                         </div>
+                        <div class="form-text">Petugas login memakai email: <strong>username@sipedok.com</strong> (atau email lengkap jika diisi dengan @).</div>
                         @error('username')
                             <div class="text-danger small mt-1 font-semibold"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>
                         @enderror
