@@ -344,7 +344,7 @@
             {{-- Input Email --}}
             <div class="mb-3">
                 <label class="form-label">
-                    Email / Username
+                    Email
                 </label>
 
                 <div class="input-group">

@@ -210,9 +210,182 @@
         </div>
 
     </div>
+
+    {{-- Keamanan Akun: Autentikasi Dua Faktor (2FA) --}}
+    <div class="row justify-content-center g-4 mt-0">
+        <div class="col-12 col-xl-10">
+            <div class="card profile-card border-0 shadow-sm rounded-4">
+
+                <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-grow-1">
+                        <div class="section-icon">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-bold mb-1">
+                                Keamanan Akun (2FA)
+                                @if($user->two_factor_confirmed_at)
+                                    <span class="badge bg-success ms-1 align-middle">Aktif</span>
+                                @else
+                                    <span class="badge bg-secondary ms-1 align-middle">Nonaktif</span>
+                                @endif
+                            </h5>
+                            <p class="text-muted small mb-0">
+                                Verifikasi dua langkah dengan aplikasi autentikator saat login. Opsional.
+                            </p>
+                        </div>
+                        </div>
+
+                        {{-- Dropdown pengelolaan 2FA --}}
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="btn btn-sm btn-teal-profile dropdown-toggle"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                <i class="bi bi-gear me-1"></i> Kelola 2FA
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                @if($user->two_factor_confirmed_at)
+                                    <li>
+                                        <button type="button" class="dropdown-item" id="btn-show-recovery">
+                                            <i class="bi bi-key me-2"></i> Lihat kode pemulihan
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <form method="POST" action="{{ route('two-factor.regenerate-recovery-codes') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-arrow-repeat me-2"></i> Buat ulang kode pemulihan
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="POST" action="{{ route('two-factor.disable') }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-shield-x me-2"></i> Nonaktifkan 2FA
+                                            </button>
+                                        </form>
+                                    </li>
+                                @elseif($twoFactorPending)
+                                    <li>
+                                        <form method="POST" action="{{ route('two-factor.disable') }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-x-circle me-2"></i> Batalkan setup
+                                            </button>
+                                        </form>
+                                    </li>
+                                @else
+                                    <li>
+                                        <form method="POST" action="{{ route('two-factor.enable') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-shield-plus me-2"></i> Aktifkan 2FA
+                                            </button>
+                                        </form>
+                                    </li>
+                                @endif
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body px-4 pt-3 pb-4">
+
+                    @if(session('status'))
+                        <div class="alert alert-success small py-2">{{ session('status') }}</div>
+                    @endif
+
+                    @if($errors->any())
+                        <div class="alert alert-danger small py-2">{{ $errors->first() }}</div>
+                    @endif
+
+                    @if($user->two_factor_confirmed_at)
+
+                        <div class="alert alert-success small py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            2FA aktif sejak {{ $user->two_factor_confirmed_at->format('d M Y H:i') }}.
+                        </div>
+
+                        <p class="small text-muted mb-2">
+                            Gunakan menu <strong>Kelola 2FA</strong> di atas untuk melihat kode pemulihan atau menonaktifkan 2FA.
+                        </p>
+
+                        <pre id="recovery-codes" class="d-none small bg-light border rounded-3 p-3 mb-0"></pre>
+
+                    @elseif($twoFactorPending)
+
+                        <p class="small mb-3">
+                            1. Pindai QR berikut dengan aplikasi autentikator (Google Authenticator, Microsoft Authenticator, Authy, dll.).<br>
+                            2. Masukkan kode 6 digit yang muncul untuk menyelesaikan pengaktifan.
+                        </p>
+
+                        <div class="d-flex flex-wrap align-items-start gap-4 mb-3">
+                            <div class="bg-white border rounded-3 p-2">
+                                {!! $twoFactorQrSvg !!}
+                            </div>
+                            <div class="small">
+                                <div class="text-muted mb-1">Atau masukkan kunci ini secara manual:</div>
+                                <code class="fs-6">{{ $twoFactorSecret }}</code>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('two-factor.confirm') }}" class="d-flex flex-wrap gap-2 mb-2">
+                            @csrf
+                            <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code"
+                                   maxlength="6" placeholder="Kode 6 digit"
+                                   class="form-control form-control-sm" style="max-width: 180px;" required>
+                            <button type="submit" class="btn btn-sm btn-teal-profile">
+                                <i class="bi bi-check2-circle me-1"></i> Konfirmasi &amp; Aktifkan
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('two-factor.disable') }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-link btn-sm text-muted p-0">Batalkan setup</button>
+                        </form>
+
+                    @else
+
+                        <p class="small text-muted mb-3">
+                            2FA belum aktif. Aktifkan untuk melindungi akun Anda dari akses yang tidak sah,
+                            walaupun password Anda diketahui orang lain.
+                        </p>
+
+                        <form method="POST" action="{{ route('two-factor.enable') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-teal-profile">
+                                <i class="bi bi-shield-plus me-1"></i> Aktifkan 2FA
+                            </button>
+                        </form>
+
+                    @endif
+
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <style>
+    .btn-teal-profile {
+        background: #0d9488;
+        color: #ffffff;
+        border: 0;
+    }
+
+    .btn-teal-profile:hover {
+        background: #0f766e;
+        color: #ffffff;
+    }
+
     .profile-page {
         color: #334155;
     }
@@ -389,4 +562,32 @@
         }
     }
 </style>
+
+@push('scripts')
+<script>
+    (function () {
+        var btn = document.getElementById('btn-show-recovery');
+        if (!btn) return;
+
+        btn.addEventListener('click', async function () {
+            var box = document.getElementById('recovery-codes');
+            var res = await fetch("{{ route('two-factor.recovery-codes') }}", {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+
+            // Jika belum konfirmasi password, Fortify mengalihkan ke halaman konfirmasi.
+            var isJson = (res.headers.get('content-type') || '').indexOf('application/json') !== -1;
+            if (!res.ok || !isJson) {
+                window.location.href = "{{ route('password.confirm') }}";
+                return;
+            }
+
+            var codes = await res.json();
+            box.textContent = codes.join('\n');
+            box.classList.remove('d-none');
+        });
+    })();
+</script>
+@endpush
 @endsection

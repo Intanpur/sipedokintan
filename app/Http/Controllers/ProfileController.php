@@ -13,8 +13,13 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        // Setup 2FA yang belum dikonfirmasi: tampilkan QR dan kunci rahasia.
+        $twoFactorPending = !empty($user->two_factor_secret) && is_null($user->two_factor_confirmed_at);
+        $twoFactorQrSvg = $twoFactorPending ? $user->twoFactorQrCodeSvg() : null;
+        $twoFactorSecret = $twoFactorPending ? decrypt($user->two_factor_secret) : null;
+
         // Mengarahkan ke file resources/views/profile/show.blade.php
-        return view('profile.show', compact('user'));
+        return view('profile.show', compact('user', 'twoFactorPending', 'twoFactorQrSvg', 'twoFactorSecret'));
     }
 
     public function update(Request $request)

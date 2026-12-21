@@ -20,13 +20,21 @@
                 </div>
 
                 <span class="badge bg-primary fs-6">
-                    Total User : {{ $users->count() }}
+                    Total User : {{ $users->total() }}
                 </span>
 
             </div>
         </div>
 
         <div class="card-body">
+
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert alert-danger">{{ $errors->first() }}</div>
+            @endif
 
             <table class="table table-hover align-middle">
 
@@ -126,6 +134,10 @@
                 </tbody>
 
             </table>
+                        <div class="mt-3">
+                {{ $users->links() }}
+            </div>
+
             @foreach($users as $user)
 
 <div class="modal fade" id="edit{{ $user->id }}" tabindex="-1">
@@ -136,7 +148,7 @@
 
             <div class="modal-header">
                 <h5 class="modal-title">
-                    Edit Hak Akses
+                    Edit Hak Akses: {{ $user->name }}
                 </h5>
 
                 <button type="button"
@@ -158,6 +170,11 @@
 
                         <select name="role" class="form-select">
 
+                            <option value="admin"
+                                {{ $user->role == 'admin' ? 'selected' : '' }}>
+                                Admin (Super Admin)
+                            </option>
+
                             <option value="petugas"
                                 {{ $user->role == 'petugas' ? 'selected' : '' }}>
                                 Petugas
@@ -166,6 +183,11 @@
                             <option value="pimpinan"
                                 {{ $user->role == 'pimpinan' ? 'selected' : '' }}>
                                 Pimpinan
+                            </option>
+
+                            <option value="editor"
+                                {{ $user->role == 'editor' ? 'selected' : '' }}>
+                                Editor
                             </option>
 
                         </select>

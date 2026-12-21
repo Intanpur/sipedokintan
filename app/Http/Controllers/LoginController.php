@@ -87,7 +87,8 @@ class LoginController extends Controller
             'password' => $password,
         ];
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        // Periksa password tanpa login dulu, agar 2FA bisa diminta sebelum sesi dibuat.
+        if (!Auth::validate($credentials)) {
             return back()
                 ->withErrors([
                     'email' => 'Email atau Password salah.'
@@ -96,19 +97,28 @@ class LoginController extends Controller
         }
 
         /** @var User $user */
-        $user = Auth::user();
+        $user = User::where('email', $email)->firstOrFail();
 
         if (!$user->is_active) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
             return back()
                 ->withErrors([
                     'email' => 'Akun Anda sedang non-aktif. Silakan hubungi Admin.'
                 ])
                 ->withInput($request->only('email'));
         }
+
+        // Akun dengan 2FA aktif: simpan identitas di sesi, lalu minta kode di halaman tantangan.
+        // Fortify yang melakukan login setelah kode valid (lihat App\Http\Responses\TwoFactorLoginResponse).
+        if ($user->two_factor_secret && $user->two_factor_confirmed_at) {
+            $request->session()->put([
+                'login.id'       => $user->getKey(),
+                'login.remember' => $request->boolean('remember'),
+            ]);
+
+            return redirect()->route('two-factor.login');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
 
         // =========================================================================
         // PERBAIKAN DI SINI: PERBARUI WAKTU AKTIFAK USER & CATAT ACTIVITY LOG
@@ -135,30 +145,33 @@ class LoginController extends Controller
         return $this->redirectBasedOnRole($user->role);
     }
 
+    /** Rute dashboard untuk setiap peran, atau null jika peran tidak dikenali. */
+    public static function dashboardRouteFor(?string $role): ?string
+    {
+        return match ($role) {
+            'admin'    => 'admin.dashboard',
+            'petugas'  => 'petugas.dashboard',
+            'pimpinan' => 'pimpinan.dashboard',
+            'editor'   => 'editor.dashboard',
+            default    => null,
+        };
+    }
+
     protected function redirectBasedOnRole($role)
     {
-        switch ($role) {
-            case 'admin':
-                return redirect()->route('admin.dashboard');
+        $route = self::dashboardRouteFor($role);
 
-            case 'petugas':
-                return redirect()->route('petugas.dashboard');
+        if ($route === null) {
+            Auth::logout();
 
-            case 'pimpinan':
-                return redirect()->route('pimpinan.dashboard');
-
-            case 'editor':
-                return redirect()->route('editor.dashboard');
-
-            default:
-                Auth::logout();
-
-                return redirect()
-                    ->route('login')
-                    ->withErrors([
-                        'email' => 'Role pengguna tidak dikenali.'
-                    ]);
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'email' => 'Role pengguna tidak dikenali.'
+                ]);
         }
+
+        return redirect()->route($route);
     }
 
     public function logout(Request $request)
